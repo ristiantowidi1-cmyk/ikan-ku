@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087f9b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png"><title>Ikan Ku — Toko Ikan Online</title>
 <style>
@@ -99,8 +100,7 @@ window.productForm=async id=>{let p=id?(await db.from('products').select('*').eq
 window.saveProduct=async id=>{let name=$('pName').value.trim(),price=Number($('pPrice').value),stock=Number($('pStock').value);if(!name||price<0||stock<0)return toast('Periksa nama, harga, dan stok');let obj={name,category:$('pCategory').value.trim()||'Lainnya',emoji:$('pEmoji').value.trim()||'🐟',description:$('pDesc').value.trim(),price,stock,is_active:$('pActive').checked};let res=id?await db.from('products').update(obj).eq('id',id).select().single():await db.from('products').insert(obj).select().single();if(res.error)return toast('Gagal menyimpan: '+res.error.message);let productId=res.data.id,file=$('pCamera').files[0]||$('pImage').files[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('Gunakan JPG, PNG, atau WebP');if(file.size>5*1024*1024)return toast('Ukuran foto maksimal 5 MB');let ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=`${productId}/${Date.now()}.${ext}`;let up=await db.storage.from('product-images').upload(path,file,{upsert:true,contentType:file.type});if(up.error)return toast('Produk tersimpan, tetapi foto gagal diunggah: '+up.error.message);let pub=db.storage.from('product-images').getPublicUrl(path).data.publicUrl;let upd=await db.from('products').update({image_url:pub}).eq('id',productId);if(upd.error)return toast('Foto terunggah, tetapi tautan foto gagal disimpan: '+upd.error.message)}closeModal('editModal');await load();await adminProducts();toast('Produk dan foto tersimpan')};
 window.removeProduct=async id=>{if(!confirm('Hapus produk ini?'))return;let {error}=await db.from('products').delete().eq('id',id);if(error)return toast(error.message);await load();await adminProducts();toast('Produk dihapus')};
 
-/* Perbaikan: ID pesanan diperlakukan sebagai string dan event dipasang
-   dengan addEventListener, bukan inline JavaScript. */
+/* Pengelolaan pesanan dan status stok */
 async function adminOrders(){
   const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false}).limit(100);
   if(error){console.error('Gagal memuat pesanan:',error);return toast('Tidak dapat memuat pesanan: '+error.message)}
@@ -117,16 +117,63 @@ async function adminOrders(){
     });
   });
 }
+
+/* Jika status menjadi selesai, stok dikurangi melalui RPC Supabase.
+   RPC menangani transaksi dan mencegah pengurangan stok dua kali. */
 window.setStatus=async(id,status)=>{
   try{
-    const {data,error}=await db.from('orders').update({status}).eq('id',id).select('id,status').maybeSingle();
-    if(error){console.error('Gagal mengubah status:',error);toast('Gagal mengubah status: '+error.message);return}
-    if(!data){toast('Status tidak berubah. Pesanan tidak ditemukan atau akses admin ditolak.');return}
+    if(status==='selesai'){
+      const {data,error}=await db.rpc(
+        'complete_order_and_deduct_stock',
+        {p_order_id:Number(id)}
+      );
+
+      if(error){
+        console.error('Gagal menyelesaikan pesanan:',error);
+        toast('Gagal menyelesaikan pesanan: '+error.message);
+        await adminOrders();
+        return;
+      }
+
+      toast(data?.message||'Pesanan berhasil diselesaikan.');
+      await adminOrders();
+      await adminOverview();
+      await load();
+      return;
+    }
+
+    /* Status selain selesai tetap diperbarui seperti biasa. */
+    const {data,error}=await db
+      .from('orders')
+      .update({status})
+      .eq('id',id)
+      .select('id,status')
+      .maybeSingle();
+
+    if(error){
+      console.error('Gagal mengubah status:',error);
+      toast('Gagal mengubah status: '+error.message);
+      await adminOrders();
+      return;
+    }
+
+    if(!data){
+      toast('Status tidak berubah. Pesanan tidak ditemukan atau akses admin ditolak.');
+      await adminOrders();
+      return;
+    }
+
     toast('Status pesanan berhasil diperbarui!');
     await adminOrders();
     await adminOverview();
-  }catch(error){console.error(error);toast('Terjadi kesalahan saat mengubah status: '+(error.message||error))}
+
+  }catch(error){
+    console.error(error);
+    toast('Terjadi kesalahan: '+(error.message||error));
+    await adminOrders();
+  }
 };
+
 window.deleteOrder=async(id)=>{
   try{
     const {data:order,error:checkError}=await db.from('orders').select('id,status,customer_name').eq('id',id).maybeSingle();
