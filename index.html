@@ -66,51 +66,59 @@ const productPhotoCache = Object.create(null);
 const productPhotoPending = Object.create(null);
 let productPhotoQueue = Promise.resolve();
 function photoSearchTerms(product) {
-  const raw = `${product.name || ''} ${product.category || ''}`.toLowerCase();
-  const terms = [
-    [/udang|shrimp|prawn/, 'shrimp seafood'],
-    [/cumi|sotong|squid/, 'squid seafood'],
-    [/kepiting|rajungan|crab/, 'crab seafood'],
-    [/kerang|tiram|oyster|mussel/, 'shellfish seafood'],
-    [/gurita|octopus/, 'octopus seafood'],
-    [/salmon/, 'salmon fish'],
-    [/lele|catfish/, 'catfish fish'],
-    [/nila|tilapia/, 'tilapia fish'],
-    [/gurame|gurami|gourami/, 'gourami fish'],
-    [/bandeng|milkfish/, 'milkfish fish'],
-    [/tongkol|tuna/, 'tuna fish'],
-    [/kembung|mackerel/, 'mackerel fish'],
-    [/kakap|snapper/, 'snapper fish'],
-    [/bawal|pomfret/, 'pomfret fish'],
-    [/ikan/, 'fresh fish seafood']
+  // Gunakan nama spesies/jenis yang spesifik; jangan gabungkan kategori umum.
+  const name = String(product.name || '').toLowerCase();
+  const rules = [
+    [/gembung\s*dencis|dencis/, {query:'Decapterus fish', words:['decapterus','scad']}],
+    [/udang|shrimp|prawn/, {query:'shrimp', words:['shrimp','prawn']}],
+    [/cumi|sotong|squid/, {query:'squid', words:['squid','cuttlefish']}],
+    [/kepiting|rajungan|crab/, {query:'crab', words:['crab']}],
+    [/kerang|tiram|oyster|mussel/, {query:'oyster mussel shellfish', words:['oyster','mussel','clam','shellfish']}],
+    [/gurita|octopus/, {query:'octopus', words:['octopus']}],
+    [/salmon/, {query:'salmon fish', words:['salmon']}],
+    [/lele|catfish/, {query:'Clarias catfish', words:['clarias','catfish']}],
+    [/nila|tilapia/, {query:'tilapia fish', words:['tilapia']}],
+    [/gurame|gurami|gourami/, {query:'giant gourami fish', words:['gourami','osphronemus']}],
+    [/bandeng|milkfish/, {query:'milkfish Chanos chanos', words:['milkfish','chanos']}],
+    [/tongkol|cakalang|tuna/, {query:'tuna fish', words:['tuna','euthynnus','auxis']}],
+    [/kembung|mackerel/, {query:'Indian mackerel fish', words:['mackerel','rastrelliger']}],
+    [/kakap|snapper/, {query:'snapper fish', words:['snapper','lutjanus']}],
+    [/bawal|pomfret/, {query:'pomfret fish', words:['pomfret','pampus']}]
   ];
-  for (const [pattern, term] of terms) if (pattern.test(raw)) return term;
-  return `${product.name || ''} seafood`;
+  for (const [pattern, data] of rules) if (pattern.test(name)) return data;
+  // Jika nama tidak dikenali, cari nama persisnya dan jangan menebak seafood umum.
+  return {query: String(product.name || '').trim(), words: String(product.name || '').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2)};
 }
 async function findProductPhoto(product) {
   const key = String(product.id);
   if (productPhotoCache[key]) return productPhotoCache[key];
   if (productPhotoPending[key]) return productPhotoPending[key];
   productPhotoPending[key] = (async () => {
-    const query = photoSearchTerms(product);
+    const search = photoSearchTerms(product);
     const endpoint = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='
-      + encodeURIComponent('filetype:bitmap ' + query)
-      + '&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=700&format=json&origin=*';
+      + encodeURIComponent('filetype:bitmap ' + search.query)
+      + '&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=700&format=json&origin=*';
     try {
       const response = await fetch(endpoint);
       if (!response.ok) throw new Error('Pencarian foto tidak tersedia');
       const data = await response.json();
       const pages = Object.values(data.query?.pages || {});
-      const candidates = pages
-        .filter(page => page.imageinfo?.[0]?.thumburl && (!page.imageinfo[0].mime || /^image\//i.test(page.imageinfo[0].mime)))
-        .map(page => ({
+      const excluded = /logo|icon|map|flag|packaging|carton|label|illustration|drawing|diagram|recipe|restaurant|menu/i;
+      const candidates = pages.filter(page => {
+        const info = page.imageinfo?.[0];
+        return info?.thumburl && (!info.mime || /^image\//i.test(info.mime)) && !excluded.test(page.title || '');
+      }).map(page => {
+        const title = (page.title || '').toLowerCase();
+        const hits = search.words.filter(word => title.includes(word));
+        return {
           url: page.imageinfo[0].thumburl,
           title: page.title || '',
+          score: hits.length,
           license: page.imageinfo[0].extmetadata?.LicenseShortName?.value || 'Wikimedia Commons'
-        }));
-      // Prioritaskan foto (bukan ikon/logo/gambar kemasan) dan kecocokan nama.
-      const useful = candidates.filter(item => !/logo|icon|map|flag|packaging|carton|label/i.test(item.title));
-      const chosen = useful[0] || candidates[0] || null;
+        };
+      }).filter(item => item.score > 0).sort((a,b) => b.score-a.score);
+      // Tidak menampilkan hasil yang tidak menyebut jenis ikan/produk yang dicari.
+      const chosen = candidates[0] || null;
       productPhotoCache[key] = chosen;
       return chosen;
     } catch (error) {
