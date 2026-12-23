@@ -29,7 +29,66 @@ function count(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)
 window.openCart=()=>{cartRender();$('cartModal').classList.add('show')};function cartRender(){let ids=Object.keys(cart).filter(id=>cart[id]>0),sum=0;$('cartLines').innerHTML=ids.length?ids.map(id=>{let p=products.find(x=>x.id==id);if(!p)return'';sum+=p.price*cart[id];return `<div class="line"><span style="font-size:25px">${esc(p.emoji||'🐟')}</span><div class="grow"><b>${esc(p.name)}</b><div class="hint">${money(p.price)}</div></div><button class="ghost" data-dec="${id}">−</button><b>${cart[id]}</b><button class="ghost" data-inc="${id}">+</button></div>`}).join(''):'<div class="empty">Keranjang masih kosong.</div>';$('total').textContent=money(sum);document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>qty(+b.dataset.dec,-1));document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>qty(+b.dataset.inc,1))}
 function qty(id,d){let p=products.find(x=>x.id===id);cart[id]=Math.max(0,Math.min(p.stock,(cart[id]||0)+d));if(!cart[id])delete cart[id];count();cartRender()}
 window.checkout=async()=>{if(needConfig())return;let items=Object.entries(cart).filter(([id,q])=>q>0).map(([id,q])=>{let p=products.find(x=>x.id==id);return p?{product_id:p.id,name:p.name,price:p.price,quantity:q,subtotal:p.price*q}:null}).filter(Boolean);if(!items.length)return toast('Keranjang masih kosong');let name=$('buyer').value.trim(),phone=$('buyerPhone').value.trim(),address=$('address').value.trim();if(!name||!phone||!address)return toast('Lengkapi nama, WhatsApp, dan alamat');let total=items.reduce((s,x)=>s+x.subtotal,0);let {data:order,error}=await db.from('orders').insert({customer_name:name,customer_phone:phone,delivery_address:address,note:$('note').value.trim(),items,total,status:'baru'});if(error){console.error(error);return toast('Pesanan gagal disimpan. Coba lagi.')}let msg=`Halo ${settings.store_name||'Ikan Ku'}, saya membuat pesanan.%0A${encodeURIComponent(items.map(x=>`${x.name} x${x.quantity} = ${money(x.subtotal)}`).join('\n'))}%0ATotal: ${money(total)}%0ANama: ${encodeURIComponent(name)}%0AAlamat: ${encodeURIComponent(address)}%0AMohon konfirmasi pesanan dan ongkir.`;let wa=(settings.whatsapp_number||'').replace(/\D/g,'');if(wa)window.open(`https://wa.me/${wa}?text=${msg}`,'_blank');else toast('Pesanan tersimpan. Admin belum mengatur nomor WhatsApp.');cart={};count();closeModal('cartModal');await load();toast('Pesanan berhasil disimpan')};
-window.openAdmin=()=>{$('adminModal').classList.add('show');syncAuth()};async function syncAuth(){if(!db)return;let {data}=await db.auth.getSession();user=data.session?.user||null;$('loginBox').classList.toggle('hidden',!!user);$('adminBox').classList.toggle('hidden',!user);if(user){$('adminIdentity').textContent=user.email;await adminOverview()}}
+window.openAdmin=()=>{$('adminModal').classList.add('show');syncAuth()};async function syncAuth() {
+  if (!db) return;
+
+  let { data } = await db.auth.getSession();
+  user = data.session?.user || null;
+
+  $('loginBox').classList.toggle('hidden', !!user);
+  $('adminBox').classList.toggle('hidden', !user);
+
+  if (user) {
+    $('adminIdentity').textContent = user.email;
+    await adminOverview();
+    await watchNewOrders();
+  } else {
+    if (ordersChannel) {
+      await db.removeChannel(ordersChannel);
+      ordersChannel = null;
+    }
+  }
+}
+let ordersChannel = null;
+
+async function watchNewOrders() {
+  if (!db || !user) return;
+
+  if (ordersChannel) {
+    await db.removeChannel(ordersChannel);
+  }
+
+  ordersChannel = db
+    .channel('admin-orders-notification')
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'orders'
+      },
+      async (payload) => {
+        toast('🔔 Pesanan baru masuk dari pelanggan!');
+
+        await adminOverview();
+
+        if (!$('ordersTab').classList.contains('hidden')) {
+          await adminOrders();
+        }
+      }
+    )
+    .subscribe((status) => {
+  console.log('Status notifikasi Ikan Ku:', status);
+
+  if (status === 'SUBSCRIBED') {
+    toast('🔔 Notifikasi pesanan aktif');
+  }
+
+  if (status === 'CHANNEL_ERROR') {
+    toast('Notifikasi gagal tersambung');
+  }
+});
+}
 window.login=async()=>{if(needConfig())return;let {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)return toast(error.message);await syncAuth();toast('Berhasil masuk')};window.logout=async()=>{await db.auth.signOut();user=null;await syncAuth()};window.tab=(id,b)=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['overview','productsTab','ordersTab','settingsTab'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='overview')adminOverview();if(id==='productsTab')adminProducts();if(id==='ordersTab')adminOrders();if(id==='settingsTab')adminSettings()};
 async function adminOverview(){let [{count:pc},{count:oc},{data:o}]=await Promise.all([db.from('products').select('*',{count:'exact',head:true}),db.from('orders').select('*',{count:'exact',head:true}),db.from('orders').select('total').eq('status','selesai')]);$('overview').innerHTML=`<div class="stats"><div class="stat"><b>${pc??0}</b><span>Produk</span></div><div class="stat"><b>${oc??0}</b><span>Total pesanan</span></div><div class="stat"><b>${money((o||[]).reduce((a,x)=>a+x.total,0))}</b><span>Penjualan selesai</span></div></div><p class="muted">Kelola produk dan pantau pesanan dari menu di atas.</p>`}
 async function adminProducts(){let {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});if(error)return toast('Tidak dapat memuat produk admin');$('productsTab').innerHTML=`<div class="mh"><b>Daftar produk</b><button class="primary" onclick="productForm()">+ Tambah produk</button></div><div class="tablewrap"><table class="table"><tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>${(data||[]).map(p=>`<tr><td>${esc(p.emoji||'🐟')} ${esc(p.name)}<br><small>${esc(p.category||'')}</small></td><td>${money(p.price)}</td><td>${p.stock}</td><td>${p.is_active?'Aktif':'Disembunyikan'}</td><td><div class="actions"><button class="ghost" onclick="productForm(${p.id})">Edit</button><button class="danger" onclick="removeProduct(${p.id})">Hapus</button></div></td></tr>`).join('')}</table></div>`}
