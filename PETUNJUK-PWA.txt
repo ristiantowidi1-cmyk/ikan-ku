@@ -1,0 +1,6 @@
+PAKET PWA IKAN KU
+
+Unggah semua isi folder ini ke repositori GitHub Pages ikan-ku, pertahankan struktur folder: index.html, manifest.webmanifest, sw.js, icons/.
+Timpa index.html lama dengan index.html dari paket ini.
+Setelah GitHub Pages terbit, buka URL website dan uji manifest: https://ristiantowidi1-cmyk.github.io/ikan-ku/manifest.webmanifest
+Kemudian buka https://www.pwabuilder.com/ dan masukkan https://ristiantowidi1-cmyk.github.io/ikan-ku/ untuk memeriksa dan membuat paket Android.
