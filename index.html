@@ -23,11 +23,10 @@ footer{background:#082f49;color:#e6f7fa;padding:34px 0;margin-top:40px}footer b{
 @media(max-width:460px){.hero{padding:26px 20px;border-radius:22px;margin-top:18px;min-height:330px}.hero h1{font-size:37px;letter-spacing:-1.5px}.hero p{font-size:14px;max-width:280px}.hero-art{right:-125px;opacity:.22}.hero-note{font-size:11px}.section h2{font-size:23px}.track-panel{padding:20px 17px}.top{font-size:11px}}
 
 
-/* Foto produk asli yang dicari otomatis dari Wikimedia Commons */
+/* Foto produk diunggah admin dan disimpan di Supabase Storage */
 .pic.product-photo{position:relative;overflow:hidden;padding:0}
 .pic.product-photo img{display:block;width:100%;height:100%;object-fit:cover}
-.pic.product-photo .photo-loading,.pic.product-photo .photo-fallback{font-size:14px;color:#66818d;text-align:center;padding:12px}
-.pic.product-photo .photo-credit{position:absolute;right:6px;bottom:5px;background:#ffffffd9;color:#345;padding:2px 6px;border-radius:6px;font-size:9px}
+.pic.product-photo .photo-fallback{font-size:58px;color:#66818d;text-align:center;padding:12px}
 </style></head><body>
 <div class="top">Segar, praktis, dan siap menemani kebutuhan ikan Anda 🐟</div><header class="header"><div class="wrap nav"><div class="brand">🐟 Ikan Ku</div><div class="search"><input id="search" placeholder="Cari ikan atau produk..." oninput="render()"></div><button class="ghost" onclick="openCart()">🛒 Keranjang <span id="count">0</span></button><button class="primary" onclick="openAdmin()">Admin</button></div></header>
 <main class="wrap"><section class="hero"><div class="hero-copy"><div class="hero-tag">✦ SEGAR SETIAP HARI</div><div class="eyebrow">Selamat datang di Ikan Ku</div><h1>Ikan segar,<br><span>langsung ke rumah.</span></h1><p>Pilih ikan favorit keluarga dengan mudah. Pesan dari rumah, praktis dan nyaman melalui Ikan Ku.</p><div class="hero-actions"><button class="primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Belanja sekarang <span>→</span></button><span class="hero-note">Pilihan segar untuk keluarga</span></div></div><div class="hero-art" aria-label="Ilustrasi ikan segar"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-fish">🐟</div><div class="fresh-stamp"><b>100%</b><span>pilihan segar</span></div><div class="bubble bubble-a"></div><div class="bubble bubble-b"></div></div></section>
@@ -65,102 +64,7 @@ async function load(){if(needConfig()){$('products').innerHTML='<div class="empt
 const productPhotoCache = Object.create(null);
 const productPhotoPending = Object.create(null);
 
-function photoSearchTerms(product) {
-  // Utamakan foto hasil laut segar dalam suasana lapak/pasar ikan.
-  const name = String(product.name || '').toLowerCase();
-  const market = ' fish market';
-  const rules = [
-    [/gembung|kembung|mackerel/, {query:'Rastrelliger kanagurta Indian mackerel', words:['rastrelliger','mackerel','kanagurta']}],
-    [/dencis/, {query:'Decapterus scad', words:['decapterus','scad','dencis']}],
-    [/udang|shrimp|prawn/, {query:'fresh shrimp prawn fish market'+ ' on ice', words:['shrimp','prawn']}],
-    [/cumi|sotong|squid/, {query:'fresh squid cuttlefish fish market on ice', words:['squid','cuttlefish']}],
-    [/kepiting|rajungan|crab/, {query:'fresh crab fish market on ice', words:['crab','portunus','scylla']}],
-    [/kerang|tiram|oyster|mussel/, {query:'fresh shellfish oyster mussel fish market on ice', words:['oyster','mussel','clam','shellfish']}],
-    [/gurita|octopus/, {query:'fresh octopus fish market on ice', words:['octopus']}],
-    [/salmon/, {query:'fresh salmon fish market on ice', words:['salmon']}],
-    [/lele|catfish/, {query:'Clarias fresh catfish fish market on ice', words:['clarias','catfish']}],
-    [/nila|tilapia/, {query:'fresh tilapia fish market on ice', words:['tilapia']}],
-    [/gurame|gurami|gourami/, {query:'giant gourami fresh fish market on ice', words:['gourami','osphronemus']}],
-    [/bandeng|milkfish/, {query:'milkfish Chanos chanos fish market fresh on ice', words:['milkfish','chanos']}],
-    [/tongkol|cakalang|tuna/, {query:'fresh tuna fish market on ice', words:['tuna','euthynnus','auxis']}],
-    [/kembung|mackerel/, {query:'Indian mackerel Rastrelliger fish market fresh on ice', words:['mackerel','rastrelliger']}],
-    [/kakap|snapper/, {query:'fresh snapper Lutjanus fish market on ice', words:['snapper','lutjanus']}],
-    [/bawal|pomfret/, {query:'fresh pomfret Pampus fish market on ice', words:['pomfret','pampus']}]
-  ];
-  for (const [pattern, data] of rules) if (pattern.test(name)) return data;
-  const exact = String(product.name || '').trim();
-  return {query: exact + ' fresh fish market on ice', words: exact.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2)};
-}
-async function findProductPhoto(product) {
-  const key = String(product.id);
-  if (productPhotoCache[key]) return productPhotoCache[key];
-  if (productPhotoPending[key]) return productPhotoPending[key];
-  productPhotoPending[key] = (async () => {
-    const search = photoSearchTerms(product);
-    const endpoint = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='
-      + encodeURIComponent('filetype:bitmap ' + search.query)
-      + '&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=700&format=json&origin=*';
-    try {
-      const response = await fetch(endpoint);
-      if (!response.ok) throw new Error('Pencarian foto tidak tersedia');
-      const data = await response.json();
-      const pages = Object.values(data.query?.pages || {});
-      const excluded = /logo|icon|map|flag|packaging|carton|label|illustration|drawing|diagram|recipe|restaurant|menu/i;
-      const candidates = pages.filter(page => {
-        const info = page.imageinfo?.[0];
-        return info?.thumburl && (!info.mime || /^image\//i.test(info.mime)) && !excluded.test(page.title || '');
-      }).map(page => {
-        const title = (page.title || '').toLowerCase();
-        const hits = search.words.filter(word => title.includes(word));
-        return {
-          url: page.imageinfo[0].thumburl,
-          title: page.title || '',
-          score: hits.length,
-          license: page.imageinfo[0].extmetadata?.LicenseShortName?.value || 'Wikimedia Commons'
-        };
-      }).sort((a,b) => b.score-a.score);
-      // Pilih hasil yang menyebut jenis produk; bila metadata judul tidak lengkap,
-      // gunakan hasil teratas dari pencarian spesifik Wikimedia sebagai cadangan.
-      const chosen = candidates.find(item => item.score > 0) || candidates[0] || null;
-      productPhotoCache[key] = chosen;
-      return chosen;
-    } catch (error) {
-      console.warn('Foto produk tidak dapat dicari:', product.name, error);
-      productPhotoCache[key] = null;
-      return null;
-    } finally {
-      delete productPhotoPending[key];
-    }
-  })();
-  return productPhotoPending[key];
-}
-async function loadProductPhoto(product) {
-  const slot = document.querySelector(`[data-photo-id="${CSS.escape(String(product.id))}"]`);
-  if (!slot || slot.dataset.loaded === 'yes') return;
-  slot.dataset.loaded = 'yes';
-  const photo = await findProductPhoto(product);
-  const current = document.querySelector(`[data-photo-id="${CSS.escape(String(product.id))}"]`);
-  if (!current) return;
-  if (!photo) {
-    current.innerHTML = `<span class="photo-fallback">${esc(product.emoji || '🐟')}<br>Foto belum tersedia</span>`;
-    return;
-  }
-  const img = document.createElement('img');
-  img.src = photo.url;
-  img.alt = `Foto ${product.name}`;
-  img.loading = 'lazy';
-  img.referrerPolicy = 'no-referrer';
-  img.onerror = () => {
-    current.innerHTML = `<span class="photo-fallback">${esc(product.emoji || '🐟')}<br>Foto tidak dapat dimuat</span>`;
-  };
-  current.replaceChildren(img);
-  const credit = document.createElement('span');
-  credit.className = 'photo-credit';
-  credit.textContent = 'Wikimedia Commons';
-  current.appendChild(credit);
-}
-
-function render(){let q=$('search').value.toLowerCase(),cats=['Semua',...new Set(products.map(p=>p.category||'Lainnya'))];$('filters').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render()});let list=products.filter(p=>(category==='Semua'||p.category===category)&&`${p.name} ${p.description||''}`.toLowerCase().includes(q));$('products').innerHTML=list.length?list.map(p=>`<article class="card"><div class="pic product-photo" data-photo-id="${esc(p.id)}"><span class="photo-loading">Mencari foto ${esc(p.name)}…</span></div><div class="body"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||'Produk pilihan Ikan Ku.')}</div><div class="price">${money(p.price)}</div><div class="stock">${p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}</div><button class="primary" ${p.stock<=0?'disabled':''} data-add="${p.id}">+ Keranjang</button></div></article>`).join(''):'<div class="empty">Produk tidak ditemukan.</div>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));list.forEach(p=>loadProductPhoto(p).catch(error=>console.warn('Foto produk:',error)));$('footStatus').textContent=settings.store_name||'Ikan Ku'}
+function render(){let q=$('search').value.toLowerCase(),cats=['Semua',...new Set(products.map(p=>p.category||'Lainnya'))];$('filters').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render()});let list=products.filter(p=>(category==='Semua'||p.category===category)&&`${p.name} ${p.description||''}`.toLowerCase().includes(q));$('products').innerHTML=list.length?list.map(p=>`<article class="card"><div class="pic product-photo">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:`<span class="photo-fallback">${esc(p.emoji||'🐟')}</span>`}</div><div class="body"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||'Produk pilihan Ikan Ku.')}</div><div class="price">${money(p.price)}</div><div class="stock">${p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}</div><button class="primary" ${p.stock<=0?'disabled':''} data-add="${p.id}">+ Keranjang</button></div></article>`).join(''):'<div class="empty">Produk tidak ditemukan.</div>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));$('footStatus').textContent=settings.store_name||'Ikan Ku'}
 function add(id){let p=products.find(x=>x.id===id);if(!p||cart[id]>=p.stock)return toast('Jumlah melebihi stok');cart[id]=(cart[id]||0)+1;count();toast('Produk ditambahkan')}
 function count(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 window.openCart=()=>{cartRender();$('cartModal').classList.add('show')};function cartRender(){let ids=Object.keys(cart).filter(id=>cart[id]>0),sum=0;$('cartLines').innerHTML=ids.length?ids.map(id=>{let p=products.find(x=>x.id==id);if(!p)return'';sum+=p.price*cart[id];return `<div class="line"><span style="font-size:25px">${esc(p.emoji||'🐟')}</span><div class="grow"><b>${esc(p.name)}</b><div class="hint">${money(p.price)}</div></div><button class="ghost" data-dec="${id}">−</button><b>${cart[id]}</b><button class="ghost" data-inc="${id}">+</button></div>`}).join(''):'<div class="empty">Keranjang masih kosong.</div>';$('total').textContent=money(sum);document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>qty(+b.dataset.dec,-1));document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>qty(+b.dataset.inc,1))}
@@ -319,9 +223,9 @@ audio.play().catch(() => {
 }
 window.login=async()=>{if(needConfig())return;let {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)return toast(error.message);await syncAuth();toast('Berhasil masuk')};window.logout=async()=>{await db.auth.signOut();user=null;await syncAuth()};window.tab=(id,b)=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['overview','productsTab','ordersTab','settingsTab'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='overview')adminOverview();if(id==='productsTab')adminProducts();if(id==='ordersTab')adminOrders();if(id==='settingsTab')adminSettings()};
 async function adminOverview(){let [{count:pc},{count:oc},{data:o}]=await Promise.all([db.from('products').select('*',{count:'exact',head:true}),db.from('orders').select('*',{count:'exact',head:true}),db.from('orders').select('total').eq('status','selesai')]);$('overview').innerHTML=`<div class="stats"><div class="stat"><b>${pc??0}</b><span>Produk</span></div><div class="stat"><b>${oc??0}</b><span>Total pesanan</span></div><div class="stat"><b>${money((o||[]).reduce((a,x)=>a+x.total,0))}</b><span>Penjualan selesai</span></div></div><p class="muted">Kelola produk dan pantau pesanan dari menu di atas.</p>`}
-async function adminProducts(){let {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});if(error)return toast('Tidak dapat memuat produk admin');$('productsTab').innerHTML=`<div class="mh"><b>Daftar produk</b><button class="primary" onclick="productForm()">+ Tambah produk</button></div><div class="tablewrap"><table class="table"><tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>${(data||[]).map(p=>`<tr><td>${esc(p.emoji||'🐟')} ${esc(p.name)}<br><small>${esc(p.category||'')}</small></td><td>${money(p.price)}</td><td>${p.stock}</td><td>${p.is_active?'Aktif':'Disembunyikan'}</td><td><div class="actions"><button class="ghost" onclick="productForm(${p.id})">Edit</button><button class="danger" onclick="removeProduct(${p.id})">Hapus</button></div></td></tr>`).join('')}</table></div>`}
-window.productForm=async id=>{let p=id?(await db.from('products').select('*').eq('id',id).single()).data:{name:'',category:'Ikan segar',emoji:'🐟',description:'',price:0,stock:0,is_active:true};$('editContent').innerHTML=`<div class="mh"><h2>${id?'Edit':'Tambah'} produk</h2><button class="x" onclick="closeModal('editModal')">✕</button></div><div class="field"><label>Nama produk</label><input id="pName" value="${esc(p.name)}"></div><div class="field"><label>Kategori</label><input id="pCategory" value="${esc(p.category)}"></div><div class="field"><label>Emoji</label><input id="pEmoji" value="${esc(p.emoji||'🐟')}"></div><div class="field"><label>Deskripsi</label><textarea id="pDesc">${esc(p.description)}</textarea></div><div class="field"><label>Harga (Rp)</label><input id="pPrice" type="number" min="0" value="${p.price}"></div><div class="field"><label>Stok</label><input id="pStock" type="number" min="0" value="${p.stock}"></div><label><input id="pActive" type="checkbox" ${p.is_active?'checked':''}> Tampilkan di toko</label><p><button class="primary" onclick="saveProduct(${id||0})">Simpan</button></p>`;$('editModal').classList.add('show')};
-window.saveProduct=async id=>{let name=$('pName').value.trim(),price=Number($('pPrice').value),stock=Number($('pStock').value);if(!name||price<0||stock<0)return toast('Periksa nama, harga, dan stok');let obj={name,category:$('pCategory').value.trim()||'Lainnya',emoji:$('pEmoji').value.trim()||'🐟',description:$('pDesc').value.trim(),price,stock,is_active:$('pActive').checked};let res=id?await db.from('products').update(obj).eq('id',id):await db.from('products').insert(obj);if(res.error)return toast('Gagal menyimpan: '+res.error.message);closeModal('editModal');await load();await adminProducts();toast('Produk tersimpan')};window.removeProduct=async id=>{if(!confirm('Hapus produk ini?'))return;let {error}=await db.from('products').delete().eq('id',id);if(error)return toast(error.message);await load();await adminProducts();toast('Produk dihapus')};
+async function adminProducts(){let {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});if(error)return toast('Tidak dapat memuat produk admin');$('productsTab').innerHTML=`<div class="mh"><b>Daftar produk</b><button class="primary" onclick="productForm()">+ Tambah produk</button></div><div class="tablewrap"><table class="table"><tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>${(data||[]).map(p=>`<tr><td>${p.image_url?`<img src="${esc(p.image_url)}" style="width:54px;height:42px;object-fit:cover;border-radius:7px;vertical-align:middle">`:(esc(p.emoji||'🐟'))} ${esc(p.name)}<br><small>${esc(p.category||'')}</small></td><td>${money(p.price)}</td><td>${p.stock}</td><td>${p.is_active?'Aktif':'Disembunyikan'}</td><td><div class="actions"><button class="ghost" onclick="productForm(${p.id})">Edit</button><button class="danger" onclick="removeProduct(${p.id})">Hapus</button></div></td></tr>`).join('')}</table></div>`}
+window.productForm=async id=>{let p=id?(await db.from('products').select('*').eq('id',id).single()).data:{name:'',category:'Ikan segar',emoji:'🐟',description:'',price:0,stock:0,is_active:true,image_url:''};$('editContent').innerHTML=`<div class="mh"><h2>${id?'Edit':'Tambah'} produk</h2><button class="x" onclick="closeModal('editModal')">✕</button></div><div class="field"><label>Nama produk</label><input id="pName" value="${esc(p.name)}"></div><div class="field"><label>Kategori</label><input id="pCategory" value="${esc(p.category)}"></div><div class="field"><label>Emoji cadangan</label><input id="pEmoji" value="${esc(p.emoji||'🐟')}"></div><div class="field"><label>Foto produk — unggah dari perangkat</label><input id="pImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="hint">Pilih foto yang sudah tersimpan di galeri atau komputer.</small></div><div class="field"><label>Atau ambil foto langsung dengan kamera</label><input id="pCamera" type="file" accept="image/*" capture="environment"><small class="hint">Di HP, tombol ini membuka kamera belakang. Ambil foto produk lalu gunakan hasilnya.</small>${p.image_url?`<div style="margin-top:10px"><b>Foto saat ini</b><br><img src="${esc(p.image_url)}" style="width:150px;height:110px;object-fit:cover;border-radius:10px"></div>`:''}</div><div class="field"><label>Deskripsi</label><textarea id="pDesc">${esc(p.description)}</textarea></div><div class="field"><label>Harga (Rp)</label><input id="pPrice" type="number" min="0" value="${p.price}"></div><div class="field"><label>Stok</label><input id="pStock" type="number" min="0" value="${p.stock}"></div><label><input id="pActive" type="checkbox" ${p.is_active?'checked':''}> Tampilkan di toko</label><p><button class="primary" onclick="saveProduct(${id||0})">Simpan produk</button></p>`;$('editModal').classList.add('show')};
+window.saveProduct=async id=>{let name=$('pName').value.trim(),price=Number($('pPrice').value),stock=Number($('pStock').value);if(!name||price<0||stock<0)return toast('Periksa nama, harga, dan stok');let obj={name,category:$('pCategory').value.trim()||'Lainnya',emoji:$('pEmoji').value.trim()||'🐟',description:$('pDesc').value.trim(),price,stock,is_active:$('pActive').checked};let res=id?await db.from('products').update(obj).eq('id',id).select().single():await db.from('products').insert(obj).select().single();if(res.error)return toast('Gagal menyimpan: '+res.error.message);let productId=res.data.id,file=$('pCamera').files[0]||$('pImage').files[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('Gunakan JPG, PNG, atau WebP');if(file.size>5*1024*1024)return toast('Ukuran foto maksimal 5 MB');let ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=`${productId}/${Date.now()}.${ext}`;let up=await db.storage.from('product-images').upload(path,file,{upsert:true,contentType:file.type});if(up.error)return toast('Produk tersimpan, tetapi foto gagal diunggah: '+up.error.message);let pub=db.storage.from('product-images').getPublicUrl(path).data.publicUrl;let upd=await db.from('products').update({image_url:pub}).eq('id',productId);if(upd.error)return toast('Foto terunggah, tetapi tautan foto gagal disimpan: '+upd.error.message)}closeModal('editModal');await load();await adminProducts();toast('Produk dan foto tersimpan')};window.removeProduct=async id=>{if(!confirm('Hapus produk ini?'))return;let {error}=await db.from('products').delete().eq('id',id);if(error)return toast(error.message);await load();await adminProducts();toast('Produk dihapus')};
 async function adminOrders(){let {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false}).limit(100);if(error)return toast('Tidak dapat memuat pesanan');$('ordersTab').innerHTML=`<div class="tablewrap"><table class="table"><tr><th>Waktu / Pelanggan</th><th>Kode lacak</th><th>Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr>${(data||[]).map(o=>`<tr><td>${new Date(o.created_at).toLocaleString('id-ID')}<br><b>${esc(o.customer_name)}</b><br>${esc(o.customer_phone)}<br>${esc(o.delivery_address)}</td><td><b>${esc(o.tracking_code||'-')}</b></td><td>${(o.items||[]).map(i=>`${esc(i.name)} × ${i.quantity}`).join('<br>')}</td><td>${money(o.total)}</td><td><span class="pill">${esc(o.status)}</span></td><td><select onchange="setStatus(${o.id},this.value)">${['baru','diproses','dikirim','selesai','dibatalkan'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select><p><a href="https://wa.me/${String(o.customer_phone).replace(/\D/g,'')}" target="_blank">WhatsApp pelanggan</a></p></td></tr>`).join('')}</table></div>`}
 window.setStatus=async(id,status)=>{
   const {error}=await db.from('orders').update({status}).eq('id',id);
