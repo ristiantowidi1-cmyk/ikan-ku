@@ -2,10 +2,31 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f766e"><title>Ikan Ku — Toko Ikan Online</title>
 <style>
 :root{--ink:#173b37;--muted:#6a817c;--brand:#0f766e;--soft:#eaf5f1;--line:#dce9e5;--paper:#fbfdfc;--red:#b42318}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{border:0;border-radius:11px;padding:10px 14px;font-weight:650;cursor:pointer}.primary{background:var(--brand);color:white}.ghost{background:white;border:1px solid var(--line);color:var(--ink)}.danger{background:#fff0ee;color:var(--red)}.wrap{max-width:1120px;margin:auto;padding:0 20px}.top{background:#104e48;color:#e7fffa;text-align:center;padding:7px;font-size:13px}.header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}.nav{display:flex;align-items:center;gap:16px;min-height:70px}.brand{font-size:22px;font-weight:850;white-space:nowrap}.search{flex:1}.search input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#f8fbfa}.hero{margin:26px auto;background:linear-gradient(115deg,#e5f4ef,#f4f8e9);border:1px solid var(--line);border-radius:22px;padding:32px;display:flex;align-items:center;justify-content:space-between}.hero h1{font-size:clamp(30px,4vw,43px);line-height:1.08;margin:8px 0}.hero p{color:var(--muted);max-width:500px}.fish{font-size:94px}.eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--brand);font-weight:800}.section{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 14px}.section h2{margin:0;font-size:23px}.filters{display:flex;gap:7px;flex-wrap:wrap}.chip{background:white;border:1px solid var(--line);color:var(--muted);border-radius:30px;padding:7px 12px}.chip.active{background:var(--brand);color:white}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:45px}.card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden}.pic{height:145px;background:linear-gradient(145deg,#eaf5f2,#f6f8f1);display:grid;place-items:center;font-size:65px}.body{padding:13px}.body h3{margin:0 0 5px;font-size:16px}.desc{font-size:13px;color:var(--muted);min-height:38px}.price{font-size:18px;font-weight:800;color:var(--brand);margin:8px 0 2px}.stock{font-size:12px;color:var(--muted)}.body button{width:100%;margin-top:9px}.empty{grid-column:1/-1;padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:15px}.muted{color:var(--muted)}footer{background:#103f3b;color:#e3f6f1;padding:25px 0;margin-top:25px}.overlay{position:fixed;inset:0;background:#102b29a6;z-index:10;display:none;align-items:center;justify-content:center;padding:15px}.overlay.show{display:flex}.modal{background:white;border-radius:18px;width:min(650px,100%);max-height:90vh;overflow:auto;padding:20px}.modal.wide{width:min(900px,100%)}.mh{display:flex;justify-content:space-between;align-items:center;gap:10px}.mh h2{margin:0}.x{background:#eef4f1}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:13px;font-weight:700}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px}.field textarea{min-height:65px}.line{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.line .grow{flex:1}.total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:14px 0}.tabs{display:flex;gap:7px;margin:15px 0;border-bottom:1px solid var(--line);padding-bottom:10px}.tab.active{background:var(--soft);color:var(--brand)}.tablewrap{overflow:auto}.table{border-collapse:collapse;width:100%;font-size:13px}.table th,.table td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.table th{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:12px;background:#f3f8f5;border:1px solid var(--line);border-radius:12px}.stat b{display:block;font-size:21px}.hint{font-size:12px;color:var(--muted)}.toast{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#153f3a;color:white;border-radius:10px;padding:10px 15px;z-index:20}.toast.show{display:block}.hidden{display:none!important}.actions{display:flex;gap:6px;flex-wrap:wrap}.pill{font-size:11px;padding:3px 7px;border-radius:20px;background:var(--soft);color:var(--brand)}.track-panel{max-width:680px;margin:0 auto 38px;background:white;border:1px solid var(--line);border-radius:17px;padding:20px}.track-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.track-result{margin-top:14px;padding:13px;border-radius:12px;background:var(--soft)}@media(max-width:560px){.track-grid{grid-template-columns:1fr}}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.nav{flex-wrap:wrap;padding:10px 0}.search{order:3;flex-basis:100%}.hero{padding:22px}.fish{font-size:60px}.stats{grid-template-columns:1fr 1fr}}@media(max-width:460px){.wrap{padding:0 13px}.grid{gap:9px}.pic{height:120px}.body{padding:10px}.body h3{font-size:14px}.hero h1{font-size:30px}.hero p{font-size:13px}.fish{font-size:45px}.section{align-items:start;flex-direction:column}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.nav{flex-wrap:wrap;padding:10px 0}.search{order:3;flex-basis:100%}.hero{padding:22px}.fish{font-size:60px}.stats{grid-template-columns:1fr 1fr}}@media(max-width:460px){.wrap{padding:0 13px}.grid{gap:9px}.pic{height:125px}.body{padding:10px}.body h3{font-size:14px}.hero h1{font-size:30px}.hero p{font-size:13px}.fish{font-size:45px}.section{align-items:start;flex-direction:column}}
+
+/* Ikan Ku Premium visual refresh — keeps the existing store logic intact */
+:root{--ink:#102f42;--muted:#657b89;--brand:#087f9b;--soft:#e8f6f8;--line:#d9e9ed;--paper:#f6fafb;--red:#b42318}
+body{background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.005em}
+.top{background:#082f49;color:#e9fbff;padding:9px 12px;font-size:12px;letter-spacing:.04em}
+.header{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid #e3eef1;box-shadow:0 5px 24px #0b39500a}
+.nav{min-height:78px;gap:18px}.brand{font-size:25px;font-weight:900;letter-spacing:-.7px;color:#073b56}.brand:first-letter{color:#0797b6}
+.search input{background:#f3f8fa;border-color:#e0ebef;border-radius:30px;padding:13px 18px;outline:none}.search input:focus,.field input:focus,.field textarea:focus{border-color:#1599b4;box-shadow:0 0 0 3px #1599b41c;outline:none}
+button{border-radius:30px;padding:11px 18px;transition:transform .18s,box-shadow .18s,background .18s}button:hover{transform:translateY(-1px)}.primary{background:linear-gradient(135deg,#078eaa,#056b91);box-shadow:0 7px 16px #087f9b26;color:white}.primary:hover{box-shadow:0 10px 22px #087f9b38}.ghost{border-color:#dce9ed;background:#fff}.hero{position:relative;overflow:hidden;min-height:350px;margin:30px auto 22px;padding:42px 48px;border:0;border-radius:28px;background:radial-gradient(circle at 82% 25%,#d8f4f4 0,transparent 26%),linear-gradient(115deg,#e7f7f9 0%,#f2fafb 54%,#e1f3f5 100%);box-shadow:0 18px 45px #17465a12}
+.hero-copy{position:relative;z-index:2;max-width:590px}.hero-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid #bde5eb;background:#ffffffb8;color:#087f9b;border-radius:30px;padding:7px 12px;font-size:11px;font-weight:850;letter-spacing:1.1px;margin-bottom:19px}.hero h1{font-size:clamp(38px,5vw,58px);letter-spacing:-2.2px;line-height:1.03;margin:10px 0 14px;color:#0a344b}.hero h1 span{color:#0786a2}.hero p{font-size:16px;line-height:1.75;color:#5c7584;max-width:470px;margin:0 0 22px}.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.hero-actions button{padding:14px 22px}.hero-note{font-size:12px;color:#66818d;font-weight:650}.hero-art{position:absolute;right:5%;top:50%;transform:translateY(-50%);width:330px;height:280px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#bce9ed 0,#d9f2f3 48%,#e7f7f8 70%,transparent 71%)}.hero-fish{font-size:142px;filter:drop-shadow(0 18px 12px #0c52652a);transform:rotate(-9deg);z-index:1}.hero-orbit{position:absolute;border:1px solid #91d5df;border-radius:50%;inset:17px;transform:rotate(-22deg)}.orbit-two{inset:0 35px;transform:rotate(38deg);border-color:#b0e1e5}.fresh-stamp{position:absolute;right:-3px;bottom:15px;z-index:2;width:91px;height:91px;border-radius:50%;background:#fff;box-shadow:0 10px 25px #0b52651c;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#087f9b;transform:rotate(9deg)}.fresh-stamp b{font-size:21px;line-height:1.1}.fresh-stamp span{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}.bubble{position:absolute;width:13px;height:13px;border-radius:50%;background:#fff9;border:1px solid #9adce3}.bubble-a{top:22px;left:34px}.bubble-b{bottom:45px;left:2px;width:8px;height:8px}
+.trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 auto 38px}.trust-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e2edf0;border-radius:16px;padding:14px 17px;box-shadow:0 5px 18px #16445a08}.trust-icon{width:42px;height:42px;display:grid;place-items:center;background:#e9f7f8;border-radius:13px;font-size:20px}.trust-item b,.trust-item small{display:block}.trust-item b{font-size:13px;color:#173e52}.trust-item small{font-size:11px;color:#7a909b;margin-top:2px}
+.section{margin:34px 0 17px}.section h2{font-size:27px;letter-spacing:-.6px;color:#10394f}.eyebrow{color:#0786a2;font-size:11px;letter-spacing:1.7px}.filters{gap:8px}.chip{border-color:#dce9ed;background:#fff;padding:8px 15px;font-size:12px;font-weight:700}.chip.active{background:#087f9b;border-color:#087f9b;box-shadow:0 5px 12px #087f9b26}
+.grid{gap:18px;margin-bottom:48px}.card{border:1px solid #e1ecef;border-radius:20px;box-shadow:0 7px 22px #143f5208;transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-4px);box-shadow:0 15px 30px #143f5215}.pic{height:165px;background:radial-gradient(circle at 50% 40%,#fff 0,#e7f5f7 68%,#d8edf0 100%);font-size:76px}
+.pic{height:190px;overflow:hidden;position:relative}.pic img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}.card:hover .pic img{transform:scale(1.045)}.pic .photo-fallback{font-size:76px}.line-photo{width:54px;height:54px;object-fit:cover;border-radius:12px;background:#e8f6f8;flex:none}.body{padding:16px}.body h3{font-size:16px;color:#173e52}.desc{color:#718793;line-height:1.55}.price{color:#087f9b;font-size:19px}.stock{color:#8497a1}.body button{margin-top:12px}
+.track-panel{max-width:760px;margin:0 auto 48px;padding:26px 28px;border:1px solid #dcebee;border-radius:22px;box-shadow:0 12px 32px #123f5210;background:linear-gradient(145deg,#fff,#f2fafb)}.track-panel h2{color:#10394f;font-size:25px}.track-panel .primary{margin-top:5px}.track-result{background:#e8f6f8;border:1px solid #d3edf0;color:#17465a}
+footer{background:#082f49;color:#e6f7fa;padding:34px 0;margin-top:40px}footer b{font-size:20px}footer p{color:#b6d1da}footer small{color:#8fb3c0}
+.modal{border-radius:22px;box-shadow:0 24px 80px #062b3d38}.field input,.field textarea{border-color:#dce9ed;border-radius:12px;padding:12px}.tabs{gap:8px}.tab.active{background:#e8f6f8;color:#087f9b}.stat{background:#f0f8fa;border-color:#dcebef;border-radius:15px}.pill{background:#e8f6f8;color:#087f9b}
+@media(max-width:760px){.hero{padding:30px 25px;min-height:325px}.hero-art{right:-80px;opacity:.34}.hero-copy{max-width:100%}.hero h1{font-size:43px}.trust-row{grid-template-columns:1fr;gap:8px}.trust-item{padding:11px 14px}.grid{gap:12px}}
+@media(max-width:460px){.hero{padding:26px 20px;border-radius:22px;margin-top:18px;min-height:330px}.hero h1{font-size:37px;letter-spacing:-1.5px}.hero p{font-size:14px;max-width:280px}.hero-art{right:-125px;opacity:.22}.hero-note{font-size:11px}.section h2{font-size:23px}.track-panel{padding:20px 17px}.top{font-size:11px}}
+
 </style></head><body>
 <div class="top">Segar, praktis, dan siap menemani kebutuhan ikan Anda 🐟</div><header class="header"><div class="wrap nav"><div class="brand">🐟 Ikan Ku</div><div class="search"><input id="search" placeholder="Cari ikan atau produk..." oninput="render()"></div><button class="ghost" onclick="openCart()">🛒 Keranjang <span id="count">0</span></button><button class="primary" onclick="openAdmin()">Admin</button></div></header>
-<main class="wrap"><section class="hero"><div><div class="eyebrow">Selamat datang di Ikan Ku</div><h1>Belanja ikan jadi<br>lebih mudah.</h1><p>Pilih produk favorit, masukkan ke keranjang, lalu pesan langsung lewat WhatsApp.</p><button class="primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Lihat produk →</button></div><div class="fish">🐠</div></section><div class="section" id="catalog"><div><div class="eyebrow">Pilihan untuk Anda</div><h2>Produk kami</h2></div><div class="filters" id="filters"></div></div><div class="grid" id="products"><div class="empty">Menghubungkan ke toko...</div></div>
+<main class="wrap"><section class="hero"><div class="hero-copy"><div class="hero-tag">✦ SEGAR SETIAP HARI</div><div class="eyebrow">Selamat datang di Ikan Ku</div><h1>Ikan segar,<br><span>langsung ke rumah.</span></h1><p>Pilih ikan favorit keluarga dengan mudah. Pesan dari rumah, praktis dan nyaman melalui Ikan Ku.</p><div class="hero-actions"><button class="primary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Belanja sekarang <span>→</span></button><span class="hero-note">Pilihan segar untuk keluarga</span></div></div><div class="hero-art" aria-label="Ilustrasi ikan segar"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-fish">🐟</div><div class="fresh-stamp"><b>100%</b><span>pilihan segar</span></div><div class="bubble bubble-a"></div><div class="bubble bubble-b"></div></div></section>
+<section class="trust-row"><div class="trust-item"><span class="trust-icon">❄️</span><div><b>Kesegaran terjaga</b><small>Dipilih dengan cermat</small></div></div><div class="trust-item"><span class="trust-icon">🛵</span><div><b>Pesan praktis</b><small>Langsung dari rumah</small></div></div><div class="trust-item"><span class="trust-icon">💬</span><div><b>Layanan langsung</b><small>Terhubung via WhatsApp</small></div></div></section><div class="section" id="catalog"><div><div class="eyebrow">Pilihan untuk Anda</div><h2>Produk kami</h2></div><div class="filters" id="filters"></div></div><div class="grid" id="products"><div class="empty">Menghubungkan ke toko...</div></div><p class="hint" style="margin-top:-28px;margin-bottom:34px">Foto produk dicari otomatis berdasarkan nama. Jika foto tidak tersedia, ikon produk akan ditampilkan.</p>
 <section class="track-panel" aria-labelledby="trackTitle">
   <div class="eyebrow">Pantau pesanan Anda</div>
   <h2 id="trackTitle" style="margin:4px 0 8px">Lacak Pesanan</h2>
@@ -18,192 +39,4 @@
   <div id="trackResult" aria-live="polite"></div>
 </section></main>
 <footer><div class="wrap"><b>🐟 Ikan Ku</b><p>Belanja mudah, pesan langsung dari rumah.</p><small id="footStatus">Toko online</small></div></footer>
-<div class="overlay" id="cartModal"><div class="modal"><div class="mh"><h2>Keranjang belanja</h2><button class="x" onclick="closeModal('cartModal')">✕</button></div><div id="cartLines"></div><div class="total"><span>Total</span><span id="total">Rp0</span></div><div class="field"><label>Nama pemesan</label><input id="buyer" placeholder="Nama Anda"></div><div class="field"><label>Nomor WhatsApp Anda</label><input id="buyerPhone" placeholder="Contoh: 6281234567890"></div><div class="field"><label>Alamat pengiriman</label><textarea id="address" placeholder="Alamat lengkap"></textarea></div><div class="field"><label>Catatan (opsional)</label><input id="note" placeholder="Contoh: kirim sore hari"></div><button class="primary" style="width:100%" onclick="checkout()">Kirim pesanan ↗</button><p class="hint">Pesanan disimpan dan diteruskan ke WhatsApp admin.</p></div></div>
-<div class="overlay" id="adminModal"><div class="modal wide"><div class="mh"><h2>Panel Admin Ikan Ku</h2><button class="x" onclick="closeModal('adminModal')">✕</button></div><div id="loginBox"><p class="muted">Masuk menggunakan akun admin Supabase.</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div><button class="primary" onclick="login()">Masuk</button><p class="hint">Akun admin dibuat melalui Supabase Authentication. Tidak ada PIN bawaan.</p></div><div id="adminBox" class="hidden"><div class="mh"><span id="adminIdentity" class="muted"></span><button class="ghost" onclick="logout()">Keluar</button></div><div class="tabs"><button class="tab active" onclick="tab('overview',this)">Ringkasan</button><button class="tab" onclick="tab('productsTab',this)">Produk</button><button class="tab" onclick="tab('ordersTab',this)">Pesanan</button><button class="tab" onclick="tab('settingsTab',this)">Pengaturan</button></div><div id="overview"></div><div id="productsTab" class="hidden"></div><div id="ordersTab" class="hidden"></div><div id="settingsTab" class="hidden"></div></div></div></div>
-<div class="overlay" id="editModal"><div class="modal" id="editContent"></div></div><div class="toast" id="toast"></div>
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-// Isi dua nilai ini setelah membuat project Supabase. Lihat PETUNJUK.md.
-const SUPABASE_URL = 'https://sxnloitpjcndmhanvtaw.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_k_WgKIFfaNU9caxjKai5DQ_owu9V2wp';
-const configured = SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('ISI_') && !SUPABASE_ANON_KEY.includes('ISI_');
-const db = configured ? createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
-let products=[],settings={store_name:'Ikan Ku',whatsapp_number:''},cart={},category='Semua',user=null;
-const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function needConfig(){if(!configured){toast('Konfigurasi Supabase belum diisi. Baca PETUNJUK.md');return true}return false}
-async function load(){if(needConfig()){$('products').innerHTML='<div class="empty">Website hampir siap. Hubungkan project Supabase dengan mengikuti file PETUNJUK.md.</div>';return}let [{data:p,error:e},{data:s}]=await Promise.all([db.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false}),db.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(e){$('products').innerHTML='<div class="empty">Gagal memuat produk. Periksa pengaturan database.</div>';console.error(e);return}products=p||[];if(s)settings=s;render()}
-function render(){let q=$('search').value.toLowerCase(),cats=['Semua',...new Set(products.map(p=>p.category||'Lainnya'))];$('filters').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render()});let list=products.filter(p=>(category==='Semua'||p.category===category)&&`${p.name} ${p.description||''}`.toLowerCase().includes(q));$('products').innerHTML=list.length?list.map(p=>`<article class="card"><div class="pic">${esc(p.emoji||'🐟')}</div><div class="body"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||'Produk pilihan Ikan Ku.')}</div><div class="price">${money(p.price)}</div><div class="stock">${p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}</div><button class="primary" ${p.stock<=0?'disabled':''} data-add="${p.id}">+ Keranjang</button></div></article>`).join(''):'<div class="empty">Produk tidak ditemukan.</div>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));$('footStatus').textContent=settings.store_name||'Ikan Ku'}
-function add(id){let p=products.find(x=>x.id===id);if(!p||cart[id]>=p.stock)return toast('Jumlah melebihi stok');cart[id]=(cart[id]||0)+1;count();toast('Produk ditambahkan')}
-function count(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
-window.openCart=()=>{cartRender();$('cartModal').classList.add('show')};function cartRender(){let ids=Object.keys(cart).filter(id=>cart[id]>0),sum=0;$('cartLines').innerHTML=ids.length?ids.map(id=>{let p=products.find(x=>x.id==id);if(!p)return'';sum+=p.price*cart[id];return `<div class="line"><span style="font-size:25px">${esc(p.emoji||'🐟')}</span><div class="grow"><b>${esc(p.name)}</b><div class="hint">${money(p.price)}</div></div><button class="ghost" data-dec="${id}">−</button><b>${cart[id]}</b><button class="ghost" data-inc="${id}">+</button></div>`}).join(''):'<div class="empty">Keranjang masih kosong.</div>';$('total').textContent=money(sum);document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>qty(+b.dataset.dec,-1));document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>qty(+b.dataset.inc,1))}
-function qty(id,d){let p=products.find(x=>x.id===id);cart[id]=Math.max(0,Math.min(p.stock,(cart[id]||0)+d));if(!cart[id])delete cart[id];count();cartRender()}
-window.checkout=async()=>{
-  if(needConfig()) return;
-  const items=Object.entries(cart).filter(([id,q])=>q>0).map(([id,q])=>{
-    const p=products.find(x=>x.id==id);
-    return p?{product_id:p.id,name:p.name,price:p.price,quantity:q,subtotal:p.price*q}:null;
-  }).filter(Boolean);
-  if(!items.length) return toast('Keranjang masih kosong');
-
-  const name=$('buyer').value.trim();
-  const phone=$('buyerPhone').value.trim();
-  const address=$('address').value.trim();
-  if(!name||!phone||!address) return toast('Lengkapi nama, WhatsApp, dan alamat');
-
-  const total=items.reduce((sum,item)=>sum+item.subtotal,0);
-  const trackingCode='IK'+Date.now().toString(36).toUpperCase();
-
-  const {error}=await db.from('orders').insert({
-    tracking_code:trackingCode,
-    customer_name:name,
-    customer_phone:phone,
-    delivery_address:address,
-    note:$('note').value.trim(),
-    items,
-    total,
-    status:'baru'
-  });
-
-  if(error){
-    console.error(error);
-    return toast('Pesanan gagal disimpan: '+error.message);
-  }
-
-  $('trackResult').innerHTML=`<div class="track-result"><b>Pesanan berhasil dibuat!</b><br>Kode pelacakan Anda: <strong>${esc(trackingCode)}</strong><br>Simpan kode ini untuk mengecek status pesanan.</div>`;
-
-  const message=`Halo ${settings.store_name||'Ikan Ku'}, saya membuat pesanan.
-${items.map(x=>`${x.name} x${x.quantity} = ${money(x.subtotal)}`).join('\n')}
-Total: ${money(total)}
-Nama: ${name}
-Alamat: ${address}
-Kode pelacakan: ${trackingCode}
-Mohon konfirmasi pesanan dan ongkir.`;
-  const wa=(settings.whatsapp_number||'').replace(/\D/g,'');
-  if(wa) window.open(`https://wa.me/${wa}?text=${encodeURIComponent(message)}`,'_blank');
-  else toast('Pesanan tersimpan. Admin belum mengatur nomor WhatsApp.');
-
-  alert('Pesanan berhasil dibuat!\\nKode pelacakan Anda: '+trackingCode+'\\nSimpan kode ini untuk mengecek status pesanan.');
-  cart={};
-  count();
-  closeModal('cartModal');
-  await load();
-  toast('Pesanan berhasil disimpan');
-};
-window.trackOrder=async()=>{
-  if(needConfig()) return;
-  const code=$('trackCode').value.trim().toUpperCase();
-  const phone=$('trackPhone').value.trim();
-  const result=$('trackResult');
-  if(!code||!phone){
-    result.innerHTML='<div class="track-result">Masukkan kode pelacakan dan nomor WhatsApp.</div>';
-    return;
-  }
-  result.innerHTML='<div class="track-result">Memeriksa pesanan...</div>';
-  const {data,error}=await db.rpc('track_ikanku_order',{
-    p_tracking_code:code,
-    p_phone:phone
-  });
-  if(error){
-    console.error(error);
-    result.innerHTML='<div class="track-result">Tidak dapat memeriksa pesanan. Silakan coba lagi.</div>';
-    return;
-  }
-  if(!data||!data.length){
-    result.innerHTML='<div class="track-result">Pesanan tidak ditemukan. Periksa kembali kode pelacakan dan nomor WhatsApp.</div>';
-    return;
-  }
-  const order=data[0];
-  const labels={baru:'Baru diterima',diproses:'Sedang diproses',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
-  result.innerHTML=`<div class="track-result">
-    <b>Status pesanan: ${esc(labels[order.status]||order.status)}</b>
-    <p style="margin:7px 0 0">Tanggal: ${new Date(order.created_at).toLocaleString('id-ID')}</p>
-    <p style="margin:3px 0 0">Total: <b>${money(order.total)}</b></p>
-  </div>`;
-};
-
-window.openAdmin=()=>{$('adminModal').classList.add('show');syncAuth()};async function syncAuth() {
-  if (!db) return;
-
-  let { data } = await db.auth.getSession();
-  user = data.session?.user || null;
-
-  $('loginBox').classList.toggle('hidden', !!user);
-  $('adminBox').classList.toggle('hidden', !user);
-
-  if (user) {
-    $('adminIdentity').textContent = user.email;
-    await adminOverview();
-    await watchNewOrders();
-  } else {
-    if (ordersChannel) {
-      await db.removeChannel(ordersChannel);
-      ordersChannel = null;
-    }
-  }
-}
-let ordersChannel = null;
-
-async function watchNewOrders() {
-  if (!db || !user) return;
-
-  if (ordersChannel) {
-    await db.removeChannel(ordersChannel);
-  }
-
-  ordersChannel = db
-    .channel('admin-orders-notification')
-    .on(
-      'postgres_changes',
-      {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'orders'
-      },
-      async (payload) => {
-        toast('🔔 Pesanan baru masuk dari pelanggan!');
-
-// Bunyi notifikasi
-const audio = new Audio(
-  'https://actions.google.com/sounds/v1/alarms/beep_short.ogg'
-);
-
-audio.play().catch(() => {
-  console.log('Bunyi notifikasi belum diizinkan browser');
-});
-        await adminOverview();
-
-        if (!$('ordersTab').classList.contains('hidden')) {
-          await adminOrders();
-        }
-      }
-    )
-    .subscribe((status) => {
-  console.log('Status notifikasi Ikan Ku:', status);
-
-  if (status === 'SUBSCRIBED') {
-    toast('🔔 Notifikasi pesanan aktif');
-  }
-
-  if (status === 'CHANNEL_ERROR') {
-    toast('Notifikasi gagal tersambung');
-  }
-});
-}
-window.login=async()=>{if(needConfig())return;let {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)return toast(error.message);await syncAuth();toast('Berhasil masuk')};window.logout=async()=>{await db.auth.signOut();user=null;await syncAuth()};window.tab=(id,b)=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['overview','productsTab','ordersTab','settingsTab'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='overview')adminOverview();if(id==='productsTab')adminProducts();if(id==='ordersTab')adminOrders();if(id==='settingsTab')adminSettings()};
-async function adminOverview(){let [{count:pc},{count:oc},{data:o}]=await Promise.all([db.from('products').select('*',{count:'exact',head:true}),db.from('orders').select('*',{count:'exact',head:true}),db.from('orders').select('total').eq('status','selesai')]);$('overview').innerHTML=`<div class="stats"><div class="stat"><b>${pc??0}</b><span>Produk</span></div><div class="stat"><b>${oc??0}</b><span>Total pesanan</span></div><div class="stat"><b>${money((o||[]).reduce((a,x)=>a+x.total,0))}</b><span>Penjualan selesai</span></div></div><p class="muted">Kelola produk dan pantau pesanan dari menu di atas.</p>`}
-async function adminProducts(){let {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});if(error)return toast('Tidak dapat memuat produk admin');$('productsTab').innerHTML=`<div class="mh"><b>Daftar produk</b><button class="primary" onclick="productForm()">+ Tambah produk</button></div><div class="tablewrap"><table class="table"><tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>${(data||[]).map(p=>`<tr><td>${esc(p.emoji||'🐟')} ${esc(p.name)}<br><small>${esc(p.category||'')}</small></td><td>${money(p.price)}</td><td>${p.stock}</td><td>${p.is_active?'Aktif':'Disembunyikan'}</td><td><div class="actions"><button class="ghost" onclick="productForm(${p.id})">Edit</button><button class="danger" onclick="removeProduct(${p.id})">Hapus</button></div></td></tr>`).join('')}</table></div>`}
-window.productForm=async id=>{let p=id?(await db.from('products').select('*').eq('id',id).single()).data:{name:'',category:'Ikan segar',emoji:'🐟',description:'',price:0,stock:0,is_active:true};$('editContent').innerHTML=`<div class="mh"><h2>${id?'Edit':'Tambah'} produk</h2><button class="x" onclick="closeModal('editModal')">✕</button></div><div class="field"><label>Nama produk</label><input id="pName" value="${esc(p.name)}"></div><div class="field"><label>Kategori</label><input id="pCategory" value="${esc(p.category)}"></div><div class="field"><label>Emoji</label><input id="pEmoji" value="${esc(p.emoji||'🐟')}"></div><div class="field"><label>Deskripsi</label><textarea id="pDesc">${esc(p.description)}</textarea></div><div class="field"><label>Harga (Rp)</label><input id="pPrice" type="number" min="0" value="${p.price}"></div><div class="field"><label>Stok</label><input id="pStock" type="number" min="0" value="${p.stock}"></div><label><input id="pActive" type="checkbox" ${p.is_active?'checked':''}> Tampilkan di toko</label><p><button class="primary" onclick="saveProduct(${id||0})">Simpan</button></p>`;$('editModal').classList.add('show')};
-window.saveProduct=async id=>{let name=$('pName').value.trim(),price=Number($('pPrice').value),stock=Number($('pStock').value);if(!name||price<0||stock<0)return toast('Periksa nama, harga, dan stok');let obj={name,category:$('pCategory').value.trim()||'Lainnya',emoji:$('pEmoji').value.trim()||'🐟',description:$('pDesc').value.trim(),price,stock,is_active:$('pActive').checked};let res=id?await db.from('products').update(obj).eq('id',id):await db.from('products').insert(obj);if(res.error)return toast('Gagal menyimpan: '+res.error.message);closeModal('editModal');await load();await adminProducts();toast('Produk tersimpan')};window.removeProduct=async id=>{if(!confirm('Hapus produk ini?'))return;let {error}=await db.from('products').delete().eq('id',id);if(error)return toast(error.message);await load();await adminProducts();toast('Produk dihapus')};
-async function adminOrders(){let {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false}).limit(100);if(error)return toast('Tidak dapat memuat pesanan');$('ordersTab').innerHTML=`<div class="tablewrap"><table class="table"><tr><th>Waktu / Pelanggan</th><th>Kode lacak</th><th>Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr>${(data||[]).map(o=>`<tr><td>${new Date(o.created_at).toLocaleString('id-ID')}<br><b>${esc(o.customer_name)}</b><br>${esc(o.customer_phone)}<br>${esc(o.delivery_address)}</td><td><b>${esc(o.tracking_code||'-')}</b></td><td>${(o.items||[]).map(i=>`${esc(i.name)} × ${i.quantity}`).join('<br>')}</td><td>${money(o.total)}</td><td><span class="pill">${esc(o.status)}</span></td><td><select onchange="setStatus(${o.id},this.value)">${['baru','diproses','dikirim','selesai','dibatalkan'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select><p><a href="https://wa.me/${String(o.customer_phone).replace(/\D/g,'')}" target="_blank">WhatsApp pelanggan</a></p></td></tr>`).join('')}</table></div>`}
-window.setStatus=async(id,status)=>{
-  const {error}=await db.from('orders').update({status}).eq('id',id);
-  if(error){console.error(error);toast('Gagal mengubah status: '+error.message);return;}
-  toast('Status pesanan berhasil diperbarui!');
-  await adminOrders();
-  await adminOverview();
-};
-async function adminSettings(){let {data}=await db.from('store_settings').select('*').eq('id',1).maybeSingle();let s=data||settings;$('settingsTab').innerHTML=`<div class="field"><label>Nama toko</label><input id="storeName" value="${esc(s.store_name||'Ikan Ku')}"></div><div class="field"><label>Nomor WhatsApp admin (format 62)</label><input id="storeWa" value="${esc(s.whatsapp_number||'')}" placeholder="6281234567890"></div><button class="primary" onclick="saveSettings()">Simpan pengaturan</button><p class="hint">Pengaturan ini disimpan di database dan digunakan oleh semua pengunjung.</p>`};window.saveSettings=async()=>{let obj={id:1,store_name:$('storeName').value.trim()||'Ikan Ku',whatsapp_number:$('storeWa').value.trim()};let {error}=await db.from('store_settings').upsert(obj);if(error)return toast(error.message);settings=obj;render();toast('Pengaturan disimpan')};
-window.closeModal=id=>$(id).classList.remove('show');document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));if(db){db.auth.onAuthStateChange(()=>syncAuth())}load();
-</script></body></html>
+<div class="overlay" id="cartModal"><div class="modal"><div class="mh"><h2>Keranjang belanja</h2><button class="x" onclick="closeModal('cartModal')">✕</button></div><div id="cartLines"></div><div class="total"><span>Total</span><span id="total">Rp0</span></div><div class="field"><label>Nama pemesan</label><input id="buyer" placeholder="Nama Anda"></div><div class="field"><label>Nomor WhatsApp Anda</label><input id="buyerPhone" placeholder="Contoh: 6281234567890"></div><div class="field"><label>Alamat pengiriman</label><textarea id="address" placeholder="Alamat lengkap"></textarea></div><div class="field"><label>Catatan (opsional)</label><input id="note" placeholder="Contoh: kirim sore hari"></div><button class="primary" style="width:100%" onclick="checkout()">Kirim pesanan ↗</button>
