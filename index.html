@@ -64,13 +64,14 @@ async function load(){if(needConfig()){$('products').innerHTML='<div class="empt
 // Pencarian foto berdasarkan nama produk. Hasil foto berasal dari Wikimedia Commons.
 const productPhotoCache = Object.create(null);
 const productPhotoPending = Object.create(null);
-let productPhotoQueue = Promise.resolve();
+
 function photoSearchTerms(product) {
   // Utamakan foto hasil laut segar dalam suasana lapak/pasar ikan.
   const name = String(product.name || '').toLowerCase();
-  const market = ' fish market fresh seafood on ice';
+  const market = ' fish market';
   const rules = [
-    [/gembung\s*dencis|dencis/, {query:'Decapterus scad'+market, words:['decapterus','scad','dencis','gembung']}],
+    [/gembung|kembung|mackerel/, {query:'Rastrelliger kanagurta Indian mackerel', words:['rastrelliger','mackerel','kanagurta']}],
+    [/dencis/, {query:'Decapterus scad', words:['decapterus','scad','dencis']}],
     [/udang|shrimp|prawn/, {query:'fresh shrimp prawn fish market'+ ' on ice', words:['shrimp','prawn']}],
     [/cumi|sotong|squid/, {query:'fresh squid cuttlefish fish market on ice', words:['squid','cuttlefish']}],
     [/kepiting|rajungan|crab/, {query:'fresh crab fish market on ice', words:['crab','portunus','scylla']}],
@@ -98,7 +99,7 @@ async function findProductPhoto(product) {
     const search = photoSearchTerms(product);
     const endpoint = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='
       + encodeURIComponent('filetype:bitmap ' + search.query)
-      + '&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=700&format=json&origin=*';
+      + '&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=700&format=json&origin=*';
     try {
       const response = await fetch(endpoint);
       if (!response.ok) throw new Error('Pencarian foto tidak tersedia');
@@ -117,9 +118,10 @@ async function findProductPhoto(product) {
           score: hits.length,
           license: page.imageinfo[0].extmetadata?.LicenseShortName?.value || 'Wikimedia Commons'
         };
-      }).filter(item => item.score > 0).sort((a,b) => b.score-a.score);
-      // Tidak menampilkan hasil yang tidak menyebut jenis ikan/produk yang dicari.
-      const chosen = candidates[0] || null;
+      }).sort((a,b) => b.score-a.score);
+      // Pilih hasil yang menyebut jenis produk; bila metadata judul tidak lengkap,
+      // gunakan hasil teratas dari pencarian spesifik Wikimedia sebagai cadangan.
+      const chosen = candidates.find(item => item.score > 0) || candidates[0] || null;
       productPhotoCache[key] = chosen;
       return chosen;
     } catch (error) {
@@ -158,7 +160,7 @@ async function loadProductPhoto(product) {
   current.appendChild(credit);
 }
 
-function render(){let q=$('search').value.toLowerCase(),cats=['Semua',...new Set(products.map(p=>p.category||'Lainnya'))];$('filters').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render()});let list=products.filter(p=>(category==='Semua'||p.category===category)&&`${p.name} ${p.description||''}`.toLowerCase().includes(q));$('products').innerHTML=list.length?list.map(p=>`<article class="card"><div class="pic product-photo" data-photo-id="${esc(p.id)}"><span class="photo-loading">Mencari foto ${esc(p.name)}…</span></div><div class="body"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||'Produk pilihan Ikan Ku.')}</div><div class="price">${money(p.price)}</div><div class="stock">${p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}</div><button class="primary" ${p.stock<=0?'disabled':''} data-add="${p.id}">+ Keranjang</button></div></article>`).join(''):'<div class="empty">Produk tidak ditemukan.</div>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));list.forEach(p=>{productPhotoQueue=productPhotoQueue.then(()=>loadProductPhoto(p)).catch(error=>console.warn('Antrean foto:',error))});$('footStatus').textContent=settings.store_name||'Ikan Ku'}
+function render(){let q=$('search').value.toLowerCase(),cats=['Semua',...new Set(products.map(p=>p.category||'Lainnya'))];$('filters').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render()});let list=products.filter(p=>(category==='Semua'||p.category===category)&&`${p.name} ${p.description||''}`.toLowerCase().includes(q));$('products').innerHTML=list.length?list.map(p=>`<article class="card"><div class="pic product-photo" data-photo-id="${esc(p.id)}"><span class="photo-loading">Mencari foto ${esc(p.name)}…</span></div><div class="body"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||'Produk pilihan Ikan Ku.')}</div><div class="price">${money(p.price)}</div><div class="stock">${p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}</div><button class="primary" ${p.stock<=0?'disabled':''} data-add="${p.id}">+ Keranjang</button></div></article>`).join(''):'<div class="empty">Produk tidak ditemukan.</div>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));list.forEach(p=>loadProductPhoto(p).catch(error=>console.warn('Foto produk:',error)));$('footStatus').textContent=settings.store_name||'Ikan Ku'}
 function add(id){let p=products.find(x=>x.id===id);if(!p||cart[id]>=p.stock)return toast('Jumlah melebihi stok');cart[id]=(cart[id]||0)+1;count();toast('Produk ditambahkan')}
 function count(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 window.openCart=()=>{cartRender();$('cartModal').classList.add('show')};function cartRender(){let ids=Object.keys(cart).filter(id=>cart[id]>0),sum=0;$('cartLines').innerHTML=ids.length?ids.map(id=>{let p=products.find(x=>x.id==id);if(!p)return'';sum+=p.price*cart[id];return `<div class="line"><span style="font-size:25px">${esc(p.emoji||'🐟')}</span><div class="grow"><b>${esc(p.name)}</b><div class="hint">${money(p.price)}</div></div><button class="ghost" data-dec="${id}">−</button><b>${cart[id]}</b><button class="ghost" data-inc="${id}">+</button></div>`}).join(''):'<div class="empty">Keranjang masih kosong.</div>';$('total').textContent=money(sum);document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>qty(+b.dataset.dec,-1));document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>qty(+b.dataset.inc,1))}
