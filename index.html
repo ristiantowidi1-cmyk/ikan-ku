@@ -66,28 +66,29 @@ const productPhotoCache = Object.create(null);
 const productPhotoPending = Object.create(null);
 let productPhotoQueue = Promise.resolve();
 function photoSearchTerms(product) {
-  // Gunakan nama spesies/jenis yang spesifik; jangan gabungkan kategori umum.
+  // Utamakan foto hasil laut segar dalam suasana lapak/pasar ikan.
   const name = String(product.name || '').toLowerCase();
+  const market = ' fish market fresh seafood on ice';
   const rules = [
-    [/gembung\s*dencis|dencis/, {query:'Decapterus fish', words:['decapterus','scad']}],
-    [/udang|shrimp|prawn/, {query:'shrimp', words:['shrimp','prawn']}],
-    [/cumi|sotong|squid/, {query:'squid', words:['squid','cuttlefish']}],
-    [/kepiting|rajungan|crab/, {query:'crab', words:['crab']}],
-    [/kerang|tiram|oyster|mussel/, {query:'oyster mussel shellfish', words:['oyster','mussel','clam','shellfish']}],
-    [/gurita|octopus/, {query:'octopus', words:['octopus']}],
-    [/salmon/, {query:'salmon fish', words:['salmon']}],
-    [/lele|catfish/, {query:'Clarias catfish', words:['clarias','catfish']}],
-    [/nila|tilapia/, {query:'tilapia fish', words:['tilapia']}],
-    [/gurame|gurami|gourami/, {query:'giant gourami fish', words:['gourami','osphronemus']}],
-    [/bandeng|milkfish/, {query:'milkfish Chanos chanos', words:['milkfish','chanos']}],
-    [/tongkol|cakalang|tuna/, {query:'tuna fish', words:['tuna','euthynnus','auxis']}],
-    [/kembung|mackerel/, {query:'Indian mackerel fish', words:['mackerel','rastrelliger']}],
-    [/kakap|snapper/, {query:'snapper fish', words:['snapper','lutjanus']}],
-    [/bawal|pomfret/, {query:'pomfret fish', words:['pomfret','pampus']}]
+    [/gembung\s*dencis|dencis/, {query:'Decapterus scad'+market, words:['decapterus','scad','dencis','gembung']}],
+    [/udang|shrimp|prawn/, {query:'fresh shrimp prawn fish market'+ ' on ice', words:['shrimp','prawn']}],
+    [/cumi|sotong|squid/, {query:'fresh squid cuttlefish fish market on ice', words:['squid','cuttlefish']}],
+    [/kepiting|rajungan|crab/, {query:'fresh crab fish market on ice', words:['crab','portunus','scylla']}],
+    [/kerang|tiram|oyster|mussel/, {query:'fresh shellfish oyster mussel fish market on ice', words:['oyster','mussel','clam','shellfish']}],
+    [/gurita|octopus/, {query:'fresh octopus fish market on ice', words:['octopus']}],
+    [/salmon/, {query:'fresh salmon fish market on ice', words:['salmon']}],
+    [/lele|catfish/, {query:'Clarias fresh catfish fish market on ice', words:['clarias','catfish']}],
+    [/nila|tilapia/, {query:'fresh tilapia fish market on ice', words:['tilapia']}],
+    [/gurame|gurami|gourami/, {query:'giant gourami fresh fish market on ice', words:['gourami','osphronemus']}],
+    [/bandeng|milkfish/, {query:'milkfish Chanos chanos fish market fresh on ice', words:['milkfish','chanos']}],
+    [/tongkol|cakalang|tuna/, {query:'fresh tuna fish market on ice', words:['tuna','euthynnus','auxis']}],
+    [/kembung|mackerel/, {query:'Indian mackerel Rastrelliger fish market fresh on ice', words:['mackerel','rastrelliger']}],
+    [/kakap|snapper/, {query:'fresh snapper Lutjanus fish market on ice', words:['snapper','lutjanus']}],
+    [/bawal|pomfret/, {query:'fresh pomfret Pampus fish market on ice', words:['pomfret','pampus']}]
   ];
   for (const [pattern, data] of rules) if (pattern.test(name)) return data;
-  // Jika nama tidak dikenali, cari nama persisnya dan jangan menebak seafood umum.
-  return {query: String(product.name || '').trim(), words: String(product.name || '').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2)};
+  const exact = String(product.name || '').trim();
+  return {query: exact + ' fresh fish market on ice', words: exact.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2)};
 }
 async function findProductPhoto(product) {
   const key = String(product.id);
@@ -97,7 +98,7 @@ async function findProductPhoto(product) {
     const search = photoSearchTerms(product);
     const endpoint = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='
       + encodeURIComponent('filetype:bitmap ' + search.query)
-      + '&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=700&format=json&origin=*';
+      + '&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=700&format=json&origin=*';
     try {
       const response = await fetch(endpoint);
       if (!response.ok) throw new Error('Pencarian foto tidak tersedia');
