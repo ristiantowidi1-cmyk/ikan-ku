@@ -236,25 +236,9 @@ window.deleteOrder=async(id)=>{let {data:order,error:checkError}=await db.from('
 
 Tindakan ini tidak dapat dibatalkan.`))return;let {data:deleted,error}=await db.from('orders').delete().eq('id',id).in('status',['selesai','dibatalkan']).select('id');if(error){console.error(error);return toast('Gagal menghapus pesanan. Periksa kebijakan DELETE admin di Supabase: '+error.message)}if(!deleted||!deleted.length)return toast('Pesanan tidak terhapus. Pastikan kebijakan DELETE admin sudah dipasang dan status pesanan masih selesai/dibatalkan.');toast('Riwayat pesanan berhasil dihapus');await adminOrders();await adminOverview();};
 window.setStatus=async(id,status)=>{
-  const {data,error}=await db
-    .from('orders')
-    .update({status:status})
-    .eq('id',id)
-    .select('id,status');
-
-  if(error){
-    console.error('Kesalahan update status:',error);
-    toast('Gagal mengubah status: '+error.message);
-    return;
-  }
-
-  if(!data || data.length===0){
-    toast('Status tidak berubah. Database tidak mengizinkan perubahan pesanan.');
-    console.error('Update tidak mengubah baris:',id,status);
-    return;
-  }
-
-  toast('Status berhasil diubah menjadi '+data[0].status);
+  const {error}=await db.from('orders').update({status}).eq('id',id);
+  if(error){console.error(error);toast('Gagal mengubah status: '+error.message);return;}
+  toast('Status pesanan berhasil diperbarui!');
   await adminOrders();
   await adminOverview();
 };
