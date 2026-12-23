@@ -70,6 +70,14 @@ async function watchNewOrders() {
       async (payload) => {
         toast('🔔 Pesanan baru masuk dari pelanggan!');
 
+// Bunyi notifikasi
+const audio = new Audio(
+  'https://actions.google.com/sounds/v1/alarms/beep_short.ogg'
+);
+
+audio.play().catch(() => {
+  console.log('Bunyi notifikasi belum diizinkan browser');
+});
         await adminOverview();
 
         if (!$('ordersTab').classList.contains('hidden')) {
