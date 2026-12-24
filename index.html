@@ -381,6 +381,32 @@ window.saveSettings=async()=>{
   settings={...settings,...obj};render();applyHeroBackground(settings.hero_image_url);toast('Pengaturan toko disimpan');
 };
 
+
+async function adminSuperAdmin(){
+ if(!isSuperAdmin)return toast('Akses khusus Super Admin.');
+ const [sr,ar,mr]=await Promise.all([
+  db.from('stores').select('id,name,status,created_at').order('created_at',{ascending:false}),
+  db.from('admin_applications').select('id,full_name,email,phone,store_name,status,user_id').order('created_at',{ascending:false}).limit(100),
+  db.from('store_members').select('store_id,user_id,role,status,stores(name)').order('created_at',{ascending:false})
+ ]);
+ if(sr.error||ar.error||mr.error){console.error(sr.error||ar.error||mr.error);$('superTab').innerHTML='<div class="empty">Data platform tidak dapat dimuat. Periksa izin Super Admin.</div>';return}
+ const stores=sr.data||[],apps=ar.data||[],members=mr.data||[];
+ let html='<div class="admin-welcome"><small>PUSAT KENDALI IKAN KU</small><h2>Kelola seluruh platform</h2><p>Pantau toko, permohonan admin, dan akses dari satu tempat.</p></div>';
+ html+='<div class="stats"><div class="stat"><b>'+stores.length+'</b><span>Total toko</span></div><div class="stat"><b>'+stores.filter(x=>x.status==='active').length+'</b><span>Toko aktif</span></div><div class="stat"><b>'+apps.filter(x=>x.status==='pending').length+'</b><span>Permohonan menunggu</span></div></div>';
+ html+='<div class="super-grid" style="margin-top:18px"><section class="super-card"><h3>Daftar toko</h3>';
+ html+=stores.map(s=>'<div class="store-select"><div><strong>'+esc(s.name)+'</strong><small>'+esc(s.id)+' · '+(s.status==='active'?'Aktif':'Nonaktif')+'</small></div><div class="actions"><button class="ghost" onclick="switchStore(\''+esc(s.id)+'\')">Kelola toko</button><button class="'+(s.status==='active'?'danger':'primary')+'" onclick="toggleStore(\''+esc(s.id)+'\',\''+(s.status==='active'?'disabled':'active')+'\')">'+(s.status==='active'?'Nonaktifkan':'Aktifkan')+'</button></div></div>').join('');
+ html+='</section><section class="super-card"><h3>Permohonan admin toko</h3>';
+ html+=apps.length?apps.map(a=>'<div class="store-select"><div><strong>'+esc(a.store_name)+'</strong><small>'+esc(a.full_name)+' · '+esc(a.email)+' · '+esc(a.phone)+'<br>Status: '+esc(a.status)+'</small></div><div class="actions">'+(a.status==='pending'?'<button class="primary" onclick="reviewApplication(\''+esc(a.id)+'\',true)">Setujui</button><button class="danger" onclick="reviewApplication(\''+esc(a.id)+'\',false)">Tolak</button>':'<span class="pill">'+esc(a.status)+'</span>')+'</div></div>').join(''):'<p class="muted">Belum ada permohonan admin.</p>';
+ html+='</section><section class="super-card"><h3>Akses admin toko</h3>';
+ html+=members.length?members.map(m=>'<div class="store-select"><div><strong>'+esc(m.stores?.name||'Toko')+'</strong><small>'+esc(m.user_id)+' · '+esc(m.role)+' · '+esc(m.status)+'</small></div><button class="'+(m.status==='active'?'danger':'primary')+'" onclick="toggleMember(\''+esc(m.user_id)+'\',\''+(m.status==='active'?'disabled':'active')+'\')">'+(m.status==='active'?'Nonaktifkan':'Aktifkan')+'</button></div>').join(''):'<p class="muted">Belum ada admin toko.</p>';
+ html+='</section><section class="super-card"><h3>Pindah toko yang dikelola</h3><p class="muted">Pilih toko untuk membuka produk, pesanan, dan pengaturannya.</p><select id="platformStore" style="width:100%;padding:12px;border:1px solid var(--stroke);border-radius:12px">'+stores.map(s=>'<option value="'+esc(s.id)+'" '+(s.id===currentStoreId?'selected':'')+'>'+esc(s.name)+' — '+esc(s.status)+'</option>').join('')+'</select><button class="primary" style="margin-top:12px" onclick="switchStore(document.getElementById(\'platformStore\').value)">Buka toko terpilih</button></section></div>';
+ $('superTab').innerHTML=html;
+}
+window.switchStore=async id=>{if(!isSuperAdmin)return;const {data,error}=await db.from('stores').select('id').eq('id',id).maybeSingle();if(error||!data)return toast('Toko tidak ditemukan');currentStoreId=id;const u=new URL(location.href);u.searchParams.set('store',id);history.replaceState({},'',u);await load();await adminOverview();toast('Toko aktif untuk dikelola telah diganti');};
+window.toggleStore=async(id,status)=>{if(!isSuperAdmin)return;const {error}=await db.rpc('set_store_status',{p_store_id:id,p_status:status});if(error)return toast('Gagal mengubah status toko: '+error.message);await adminSuperAdmin();toast('Status toko diperbarui');};
+window.toggleMember=async(id,status)=>{if(!isSuperAdmin)return;const {error}=await db.rpc('set_store_admin_status',{p_user_id:id,p_status:status});if(error)return toast('Gagal mengubah akses admin: '+error.message);await adminSuperAdmin();toast('Akses admin diperbarui');};
+window.reviewApplication=async(id,approve)=>{if(!isSuperAdmin)return;const action=approve?'approve_admin_application':'reject_admin_application';if(!confirm(approve?'Setujui permohonan dan buat toko baru untuk pendaftar ini?':'Tolak permohonan admin ini?'))return;const {data,error}=await db.rpc(action,{p_application_id:id});if(error)return toast('Permohonan gagal diproses: '+error.message);await adminSuperAdmin();toast(data?.message||(approve?'Admin disetujui':'Permohonan ditolak'));};
+
 if(db){db.auth.onAuthStateChange(()=>syncAuth())}
 load();
 </script>
