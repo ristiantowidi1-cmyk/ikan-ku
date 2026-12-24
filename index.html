@@ -433,8 +433,11 @@ window.submitAdminApplication=async()=>{
   if(!data.session){$('email').value=email;closeModal('applicationModal');toast('Akun berhasil dibuat. Verifikasi email, lalu masuk untuk mengirim pengajuan toko.');return}
   user=data.user;
  }
+ const {data:existing,error:lookupError}=await db.from('admin_applications').select('id,status').eq('user_id',user.id).eq('status','pending').maybeSingle();
+ if(lookupError)return toast('Tidak dapat memeriksa pengajuan sebelumnya: '+lookupError.message);
+ if(existing)return toast('Pengajuan Anda masih menunggu persetujuan Super Admin.');
  const {error}=await db.from('admin_applications').insert({full_name,email:user.email||email,phone,store_name,user_id:user.id,status:'pending'});
- if(error){if(error.code==='23505')return toast('Pengajuan untuk akun ini sudah pernah dibuat.');return toast('Pengajuan gagal dikirim: '+error.message)}
+ if(error)return toast('Pengajuan gagal dikirim: '+error.message)
  closeModal('applicationModal');toast('Pengajuan admin toko berhasil dikirim dan menunggu persetujuan.');
  await syncAuth();
 };
