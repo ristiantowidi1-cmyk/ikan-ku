@@ -262,7 +262,7 @@ async function syncAuth(){
     await load();await adminOverview();await watchNewOrders();
   }else if(ordersChannel){await db.removeChannel(ordersChannel);ordersChannel=null}
 }
-let ordersChannel=null;
+
 async function watchNewOrders(){
   if(!db||!user||!currentStoreId)return;
   if(ordersChannel)await db.removeChannel(ordersChannel);
