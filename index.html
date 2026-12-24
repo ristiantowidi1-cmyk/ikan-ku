@@ -442,7 +442,7 @@ window.submitAdminApplication=async()=>{
  await syncAuth();
 };
 
-if(db){db.auth.onAuthStateChange(()=>syncAuth())}
+if(db){db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;setTimeout(()=>{syncAuth().catch(error=>{console.error('Sinkronisasi sesi admin:',error);toast('Sesi admin perlu diperbarui. Silakan masuk kembali.')})},0)})}
 load();
 </script>
 <script>
