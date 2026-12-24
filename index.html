@@ -172,54 +172,23 @@ async function adminOrders(){
 /* Jika status menjadi selesai, stok dikurangi melalui RPC Supabase.
    RPC menangani transaksi dan mencegah pengurangan stok dua kali. */
 window.setStatus=async(id,status)=>{
+  const allowed=['diproses','dikirim','selesai','dibatalkan'];
+  if(!allowed.includes(status))return toast('Status pesanan tidak valid.');
   try{
-    if(status==='selesai'){
-      const {data,error}=await db.rpc(
-        'complete_order_and_deduct_stock',
-        {p_order_id:Number(id)}
-      );
-
-      if(error){
-        console.error('Gagal menyelesaikan pesanan:',error);
-        toast('Gagal menyelesaikan pesanan: '+error.message);
-        await adminOrders();
-        return;
-      }
-
-      toast(data?.message||'Pesanan berhasil diselesaikan.');
-      await adminOrders();
-      await adminOverview();
-      await load();
-      return;
-    }
-
-    /* Status selain selesai tetap diperbarui seperti biasa. */
-    const {data,error}=await db
-      .from('orders')
-      .update({status})
-      .eq('id',id)
-      .select('id,status')
-      .maybeSingle();
-
+    const {data,error}=await db.rpc('set_order_status',{
+      p_order_id:Number(id),
+      p_status:status
+    });
     if(error){
-      console.error('Gagal mengubah status:',error);
+      console.error('Gagal mengubah status pesanan:',error);
       toast('Gagal mengubah status: '+error.message);
       await adminOrders();
       return;
     }
-
-    if(!data){
-      toast('Status tidak berubah. Pesanan tidak ditemukan atau akses admin ditolak.');
-      await adminOrders();
-      return;
-    }
-
-    toast('Status pesanan berhasil diperbarui!');
-    await adminOrders();
-    await adminOverview();
-
+    toast(data?.message||'Status pesanan berhasil diperbarui.');
+    await Promise.all([adminOrders(),adminOverview(),load()]);
   }catch(error){
-    console.error(error);
+    console.error('Kesalahan status pesanan:',error);
     toast('Terjadi kesalahan: '+(error.message||error));
     await adminOrders();
   }
