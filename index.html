@@ -93,127 +93,13 @@ const $=id=>document.getElementById(id), money=n=>'Rp'+Number(n||0).toLocaleStri
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function needConfig(){if(!configured){toast('Konfigurasi Supabase belum diisi. Baca PETUNJUK.md');return true}return false}
-async function load(){if(needConfig()){$('products').innerHTML='<div class="empty">Website hampir siap. Hubungkan project Supabase dengan mengikuti file PETUNJUK.md.</div>';return}let [{data:p,error:e},{data:s}]=await Promise.all([db.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false}),db.from('store_settings').select('*').eq('id',1).maybeSingle()]);if(e){$('products').innerHTML='<div class="empty">Gagal memuat produk. Periksa pengaturan database.</div>';console.error(e);return}products=p||[];if(s)settings=s;render();applyHeroBackground(settings.hero_image_url)}
 function applyHeroBackground(url){let hero=document.querySelector('.hero');if(!hero)return;if(url){hero.classList.add('has-hero-photo');hero.style.backgroundImage=`url("${url.replace(/"/g,'%22')}")`;}else{hero.classList.remove('has-hero-photo');hero.style.backgroundImage='';}}
 function render(){let q=$('search').value.toLowerCase(),cats=['Semua',...new Set(products.map(p=>p.category||'Lainnya'))];$('filters').innerHTML=cats.map(c=>`<button class="chip ${category===c?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;render()});let list=products.filter(p=>(category==='Semua'||p.category===category)&&`${p.name} ${p.description||''}`.toLowerCase().includes(q));$('products').innerHTML=list.length?list.map(p=>`<article class="card"><div class="pic product-photo">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">`:`<span class="photo-fallback">${esc(p.emoji||'🐟')}</span>`}</div><div class="body"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||'Produk pilihan Ikan Ku.')}</div><div class="price">${money(p.price)}</div><div class="stock">${p.stock>0?'Stok tersedia: '+p.stock:'Stok habis'}</div><button class="primary" ${p.stock<=0?'disabled':''} data-add="${p.id}">+ Keranjang</button></div></article>`).join(''):'<div class="empty">Produk tidak ditemukan.</div>';document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));$('footStatus').textContent=settings.store_name||'Ikan Ku'}
 function add(id){let p=products.find(x=>x.id===id);if(!p||cart[id]>=p.stock)return toast('Jumlah melebihi stok');cart[id]=(cart[id]||0)+1;count();toast('Produk ditambahkan')}
 function count(){$('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 window.openCart=()=>{cartRender();$('cartModal').classList.add('show')};function cartRender(){let ids=Object.keys(cart).filter(id=>cart[id]>0),sum=0;$('cartLines').innerHTML=ids.length?ids.map(id=>{let p=products.find(x=>x.id==id);if(!p)return'';sum+=p.price*cart[id];return `<div class="line"><span style="font-size:25px">${esc(p.emoji||'🐟')}</span><div class="grow"><b>${esc(p.name)}</b><div class="hint">${money(p.price)}</div></div><button class="ghost" data-dec="${id}">−</button><b>${cart[id]}</b><button class="ghost" data-inc="${id}">+</button></div>`}).join(''):'<div class="empty">Keranjang masih kosong.</div>';$('total').textContent=money(sum);document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>qty(+b.dataset.dec,-1));document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>qty(+b.dataset.inc,1))}
 function qty(id,d){let p=products.find(x=>x.id===id);cart[id]=Math.max(0,Math.min(p.stock,(cart[id]||0)+d));if(!cart[id])delete cart[id];count();cartRender()}
-window.checkout=async()=>{
-  if(needConfig()) return;
-  const items=Object.entries(cart).filter(([id,q])=>q>0).map(([id,q])=>{
-    const p=products.find(x=>x.id==id);
-    return p?{product_id:p.id,name:p.name,price:p.price,quantity:q,subtotal:p.price*q}:null;
-  }).filter(Boolean);
-  if(!items.length) return toast('Keranjang masih kosong');
-  const name=$('buyer').value.trim(),phone=$('buyerPhone').value.trim(),address=$('address').value.trim();
-  if(!name||!phone||!address) return toast('Lengkapi nama, WhatsApp, dan alamat');
-  const total=items.reduce((sum,item)=>sum+item.subtotal,0);
-  const trackingCode='IK'+Date.now().toString(36).toUpperCase();
-  const {error}=await db.from('orders').insert({tracking_code:trackingCode,customer_name:name,customer_phone:phone,delivery_address:address,note:$('note').value.trim(),items,total,status:'baru'});
-  if(error){console.error(error);return toast('Pesanan gagal disimpan: '+error.message)}
-  $('trackResult').innerHTML=`<div class="track-result"><b>Pesanan berhasil dibuat!</b><br>Kode pelacakan Anda: <strong>${esc(trackingCode)}</strong><br>Simpan kode ini untuk mengecek status pesanan.</div>`;
-  const message=`Halo ${settings.store_name||'Ikan Ku'}, saya membuat pesanan.
-${items.map(x=>`${x.name} x${x.quantity} = ${money(x.subtotal)}`).join('\n')}
-Total: ${money(total)}
-Nama: ${name}
-Alamat: ${address}
-Kode pelacakan: ${trackingCode}
-Mohon konfirmasi pesanan dan ongkir.`;
-  const wa=(settings.whatsapp_number||'').replace(/\D/g,'');
-  if(wa) window.open(`https://wa.me/${wa}?text=${encodeURIComponent(message)}`,'_blank');
-  else toast('Pesanan tersimpan. Admin belum mengatur nomor WhatsApp.');
-  alert('Pesanan berhasil dibuat!\nKode pelacakan Anda: '+trackingCode+'\nSimpan kode ini untuk mengecek status pesanan.');
-  cart={};count();closeModal('cartModal');await load();toast('Pesanan berhasil disimpan');
-};
-window.trackOrder=async()=>{
-  if(needConfig()) return;
-  const code=$('trackCode').value.trim().toUpperCase(),phone=$('trackPhone').value.trim(),result=$('trackResult');
-  if(!code||!phone){result.innerHTML='<div class="track-result">Masukkan kode pelacakan dan nomor WhatsApp.</div>';return}
-  result.innerHTML='<div class="track-result">Memeriksa pesanan...</div>';
-  const {data,error}=await db.rpc('track_ikanku_order',{p_tracking_code:code,p_phone:phone});
-  if(error){console.error(error);result.innerHTML='<div class="track-result">Tidak dapat memeriksa pesanan. Silakan coba lagi.</div>';return}
-  if(!data||!data.length){result.innerHTML='<div class="track-result">Pesanan tidak ditemukan. Periksa kembali kode pelacakan dan nomor WhatsApp.</div>';return}
-  const order=data[0],labels={baru:'Baru diterima',diproses:'Sedang diproses',dikirim:'Sedang dikirim',selesai:'Selesai',dibatalkan:'Dibatalkan'};
-  result.innerHTML=`<div class="track-result"><b>Status pesanan: ${esc(labels[order.status]||order.status)}</b><p style="margin:7px 0 0">Tanggal: ${new Date(order.created_at).toLocaleString('id-ID')}</p><p style="margin:3px 0 0">Total: <b>${money(order.total)}</b></p></div>`;
-};
-window.openAdmin=()=>{const modal=$('adminModal');if(!modal)return;modal.classList.add('show');document.body.classList.add('admin-open');if(typeof syncAuth==='function')syncAuth().catch(error=>{console.error('Gagal membuka panel admin:',error);$('loginBox').classList.remove('hidden');$('adminBox').classList.add('hidden');toast('Panel admin gagal terhubung. Periksa koneksi lalu coba lagi.')})};
-async function syncAuth(){if(!db)return;let {data}=await db.auth.getSession();user=data.session?.user||null;$('loginBox').classList.toggle('hidden',!!user);$('adminBox').classList.toggle('hidden',!user);if(user){$('adminIdentity').textContent=user.email;await adminOverview();await watchNewOrders()}else if(ordersChannel){await db.removeChannel(ordersChannel);ordersChannel=null}}
-let ordersChannel=null;
-async function watchNewOrders(){if(!db||!user)return;if(ordersChannel)await db.removeChannel(ordersChannel);ordersChannel=db.channel('admin-orders-notification').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},async()=>{toast('🔔 Pesanan baru masuk dari pelanggan!');const audio=new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');audio.play().catch(()=>console.log('Bunyi notifikasi belum diizinkan browser'));await adminOverview();if(!$('ordersTab').classList.contains('hidden'))await adminOrders()}).subscribe(status=>{console.log('Status notifikasi Ikan Ku:',status);if(status==='SUBSCRIBED')toast('🔔 Notifikasi pesanan aktif');if(status==='CHANNEL_ERROR')toast('Notifikasi gagal tersambung')})}
-window.login=async()=>{if(needConfig())return;let {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)return toast(error.message);await syncAuth();toast('Berhasil masuk')};
-window.logout=async()=>{await db.auth.signOut();user=null;await syncAuth()};
-window.tab=(id,b)=>{const allowed=['overview','productsTab','ordersTab','settingsTab','superTab'];if(!allowed.includes(id))return;if(id==='superTab'&&!isSuperAdmin)return toast('Akses khusus Super Admin.');document.querySelectorAll('#adminBox .tab').forEach(x=>x.classList.remove('active'));if(b&&b.classList)b.classList.add('active');else{const target=document.querySelector('#adminBox .tab[onclick*="'+id+'"]');if(target)target.classList.add('active')}allowed.forEach(x=>$(x).classList.toggle('hidden',x!==id));try{if(id==='overview')adminOverview();if(id==='productsTab')adminProducts();if(id==='ordersTab')adminOrders();if(id==='settingsTab')adminSettings();if(id==='superTab')adminSuperAdmin()}catch(error){console.error('Panel admin:',error);toast('Panel gagal dimuat: '+(error.message||error))}};
-async function adminOverview(){let [{count:pc},{count:oc},{data:o}]=await Promise.all([db.from('products').select('*',{count:'exact',head:true}),db.from('orders').select('*',{count:'exact',head:true}),db.from('orders').select('total').eq('status','selesai')]);$('overview').innerHTML=`<div class="stats"><div class="stat"><b>${pc??0}</b><span>Produk</span></div><div class="stat"><b>${oc??0}</b><span>Total pesanan</span></div><div class="stat"><b>${money((o||[]).reduce((a,x)=>a+x.total,0))}</b><span>Penjualan selesai</span></div></div><p class="muted">Kelola produk dan pantau pesanan dari menu di atas.</p>`}
-async function adminProducts(){let {data,error}=await db.from('products').select('*').order('created_at',{ascending:false});if(error)return toast('Tidak dapat memuat produk admin');$('productsTab').innerHTML=`<div class="mh"><b>Daftar produk</b><button class="primary" onclick="productForm()">+ Tambah produk</button></div><div class="tablewrap"><table class="table"><tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr>${(data||[]).map(p=>`<tr><td>${p.image_url?`<img src="${esc(p.image_url)}" style="width:54px;height:42px;object-fit:cover;border-radius:7px;vertical-align:middle">`:(esc(p.emoji||'🐟'))} ${esc(p.name)}<br><small>${esc(p.category||'')}</small></td><td>${money(p.price)}</td><td>${p.stock}</td><td>${p.is_active?'Aktif':'Disembunyikan'}</td><td><div class="actions"><button class="ghost" onclick="productForm(${p.id})">Edit</button><button class="danger" onclick="removeProduct(${p.id})">Hapus</button></div></td></tr>`).join('')}</table></div>`}
-window.productForm=async id=>{let p={name:'',category:'Ikan segar',emoji:'🐟',description:'',price:0,stock:0,is_active:true,image_url:''};if(id){const {data,error}=await db.from('products').select('*').eq('id',id).eq('store_id',currentStoreId).maybeSingle();if(error)return toast('Gagal membuka produk: '+error.message);if(!data)return toast('Produk tidak ditemukan pada toko ini.');p=data;}$('editContent').innerHTML=`<div class="mh"><h2>${id?'Edit':'Tambah'} produk</h2><button class="x" onclick="closeModal('editModal')">✕</button></div><div class="field"><label>Nama produk</label><input id="pName" value="${esc(p.name)}"></div><div class="field"><label>Kategori</label><input id="pCategory" value="${esc(p.category)}"></div><div class="field"><label>Emoji cadangan</label><input id="pEmoji" value="${esc(p.emoji||'🐟')}"></div><div class="field"><label>Foto produk — unggah dari perangkat</label><input id="pImage" type="file" accept="image/jpeg,image/png,image/webp"><small class="hint">Pilih foto yang sudah tersimpan di galeri atau komputer.</small></div><div class="field"><label>Atau ambil foto langsung dengan kamera</label><input id="pCamera" type="file" accept="image/*" capture="environment"><small class="hint">Di HP, tombol ini membuka kamera belakang. Ambil foto produk lalu gunakan hasilnya.</small>${p.image_url?`<div style="margin-top:10px"><b>Foto saat ini</b><br><img src="${esc(p.image_url)}" style="width:150px;height:110px;object-fit:cover;border-radius:10px"></div>`:''}</div><div class="field"><label>Deskripsi</label><textarea id="pDesc">${esc(p.description)}</textarea></div><div class="field"><label>Harga (Rp)</label><input id="pPrice" type="number" min="0" value="${p.price}"></div><div class="field"><label>Stok</label><input id="pStock" type="number" min="0" value="${p.stock}"></div><label><input id="pActive" type="checkbox" ${p.is_active?'checked':''}> Tampilkan di toko</label><p><button class="primary" onclick="saveProduct(${id||0})">Simpan produk</button></p>`;$('editModal').classList.add('show')};
-window.saveProduct=async id=>{let name=$('pName').value.trim(),price=Number($('pPrice').value),stock=Number($('pStock').value);if(!name||price<0||stock<0)return toast('Periksa nama, harga, dan stok');let obj={name,category:$('pCategory').value.trim()||'Lainnya',emoji:$('pEmoji').value.trim()||'🐟',description:$('pDesc').value.trim(),price,stock,is_active:$('pActive').checked};let res=id?await db.from('products').update(obj).eq('id',id).select().single():await db.from('products').insert(obj).select().single();if(res.error)return toast('Gagal menyimpan: '+res.error.message);let productId=res.data.id,file=$('pCamera').files[0]||$('pImage').files[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('Gunakan JPG, PNG, atau WebP');if(file.size>5*1024*1024)return toast('Ukuran foto maksimal 5 MB');let ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=`${productId}/${Date.now()}.${ext}`;let up=await db.storage.from('product-images').upload(path,file,{upsert:true,contentType:file.type});if(up.error)return toast('Produk tersimpan, tetapi foto gagal diunggah: '+up.error.message);let pub=db.storage.from('product-images').getPublicUrl(path).data.publicUrl;let upd=await db.from('products').update({image_url:pub}).eq('id',productId);if(upd.error)return toast('Foto terunggah, tetapi tautan foto gagal disimpan: '+upd.error.message)}closeModal('editModal');await load();await adminProducts();toast('Produk dan foto tersimpan')};
-window.removeProduct=async id=>{if(!currentStoreId)return toast('Toko belum dipilih.');if(!confirm('Hapus produk ini?'))return;const {data,error}=await db.from('products').delete().eq('id',id).eq('store_id',currentStoreId).select('id');if(error)return toast('Produk gagal dihapus: '+error.message);if(!data||!data.length)return toast('Produk tidak ditemukan pada toko yang sedang dikelola.');await load();await adminProducts();toast('Produk toko berhasil dihapus')};
-
-/* Pengelolaan pesanan dan status stok */
-async function adminOrders(){
-  const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false}).limit(100);
-  if(error){console.error('Gagal memuat pesanan:',error);return toast('Tidak dapat memuat pesanan: '+error.message)}
-  $('ordersTab').innerHTML=`<div class="tablewrap"><table class="table"><tr><th>Waktu / Pelanggan</th><th>Kode lacak</th><th>Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr>${(data||[]).map(o=>`<tr><td>${new Date(o.created_at).toLocaleString('id-ID')}<br><b>${esc(o.customer_name)}</b><br>${esc(o.customer_phone)}<br>${esc(o.delivery_address)}</td><td><b>${esc(o.tracking_code||'-')}</b></td><td>${(o.items||[]).map(i=>`${esc(i.name)} × ${i.quantity}`).join('<br>')}</td><td>${money(o.total)}</td><td><span class="pill">${esc(o.status)}</span></td><td><select data-order-status="${esc(o.id)}">${['baru','diproses','dikirim','selesai','dibatalkan'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select><p><a href="https://wa.me/${String(o.customer_phone||'').replace(/\D/g,'')}" target="_blank">WhatsApp pelanggan</a></p>${['selesai','dibatalkan'].includes(String(o.status).toLowerCase())?`<button class="danger" style="margin-top:5px" data-delete-order="${esc(o.id)}">Hapus pesanan</button>`:''}</td></tr>`).join('')}</table></div>`;
-  document.querySelectorAll('[data-delete-order]').forEach(button=>{
-    button.addEventListener('click',function(){ window.deleteOrder(this.dataset.deleteOrder); });
-  });
-  document.querySelectorAll('[data-order-status]').forEach(select=>{
-    select.addEventListener('change',async function(){
-      const id=this.dataset.orderStatus,status=this.value;
-      this.disabled=true;
-      await window.setStatus(id,status);
-      this.disabled=false;
-    });
-  });
-}
-
-/* Jika status menjadi selesai, stok dikurangi melalui RPC Supabase.
-   RPC menangani transaksi dan mencegah pengurangan stok dua kali. */
-window.setStatus=async(id,status)=>{
-  const allowed=['diproses','dikirim','selesai','dibatalkan'];
-  if(!allowed.includes(status))return toast('Status pesanan tidak valid.');
-  try{
-    const {data,error}=await db.rpc('set_order_status',{
-      p_order_id:Number(id),
-      p_status:status
-    });
-    if(error){
-      console.error('Gagal mengubah status pesanan:',error);
-      toast('Gagal mengubah status: '+error.message);
-      await adminOrders();
-      return;
-    }
-    toast(data?.message||'Status pesanan berhasil diperbarui.');
-    await Promise.all([adminOrders(),adminOverview(),load()]);
-  }catch(error){
-    console.error('Kesalahan status pesanan:',error);
-    toast('Terjadi kesalahan: '+(error.message||error));
-    await adminOrders();
-  }
-};
-
-window.deleteOrder=async(id)=>{
-  try{
-    if(!currentStoreId)return toast('Toko belum dipilih.');
-    const {data:order,error:checkError}=await db.from('orders').select('id,status,customer_name').eq('id',id).eq('store_id',currentStoreId).maybeSingle();
-    if(checkError)return toast('Gagal memeriksa pesanan: '+checkError.message);
-    if(!order)return toast('Pesanan tidak ditemukan pada toko yang sedang dikelola.');
-    if(!['selesai','dibatalkan'].includes(String(order.status).toLowerCase()))return toast('Hanya pesanan selesai atau dibatalkan yang boleh dihapus.');
-    if(!confirm(`Hapus pesanan ${order.customer_name||''} dengan status ${order.status}?\n\nTindakan ini tidak dapat dibatalkan.`))return;
-    const {data,error}=await db.from('orders').delete().eq('id',id).eq('store_id',currentStoreId).in('status',['selesai','dibatalkan']).select('id');
-    if(error){console.error('Gagal menghapus pesanan:',error);return toast('Gagal menghapus: '+error.message)}
-    if(!data||data.length===0)return toast('Pesanan tidak terhapus. Periksa izin DELETE admin di Supabase.');
-    toast('Riwayat pesanan berhasil dihapus.');
-    await adminOrders();await adminOverview();
-  }catch(error){console.error(error);toast('Terjadi kesalahan saat menghapus pesanan: '+(error.message||error))}
-};
-
-async function adminSettings(){let {data,error}=await db.from('store_settings').select('*').eq('id',1).maybeSingle();if(error)return toast('Gagal memuat pengaturan: '+error.message);let s=data||settings;$('settingsTab').innerHTML=`<div class="field"><label>Nama toko</label><input id="storeName" value="${esc(s.store_name||'Ikan Ku')}"></div><div class="field"><label>Nomor WhatsApp admin (format 62)</label><input id="storeWa" value="${esc(s.whatsapp_number||'')}" placeholder="6281234567890"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h3 style="margin:0 0 6px">Foto latar belakang halaman utama</h3><p class="hint">Foto ini akan tampil di belakang tulisan sambutan pada halaman depan dan terlihat oleh semua pelanggan.</p>${s.hero_image_url?`<img src="${esc(s.hero_image_url)}" alt="Latar beranda saat ini" style="width:100%;max-width:420px;height:150px;object-fit:cover;border-radius:12px;margin:8px 0">`:''}<div class="field"><label>Pilih foto dari galeri atau komputer</label><input id="heroGallery" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label>Atau ambil foto langsung dengan kamera</label><input id="heroCamera" type="file" accept="image/*" capture="environment"><small class="hint">Di HP, pilihan ini biasanya membuka kamera belakang.</small></div><button class="primary" onclick="uploadHeroImage()">Unggah foto latar beranda</button><p class="hint">Format JPG, PNG, atau WebP. Maksimal 5 MB. Foto disimpan di penyimpanan Ikan Ku.</p><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><button class="primary" onclick="saveSettings()">Simpan nama toko & WhatsApp</button><p class="hint">Pengaturan ini disimpan di database dan digunakan oleh semua pengunjung.</p>`};
-window.uploadHeroImage=async()=>{let file=$('heroCamera').files[0]||$('heroGallery').files[0];if(!file)return toast('Pilih foto dari galeri atau kamera terlebih dahulu');if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('Gunakan foto JPG, PNG, atau WebP');if(file.size>5*1024*1024)return toast('Ukuran foto maksimal 5 MB');toast('Mengunggah foto latar...');let ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=`hero/${Date.now()}.${ext}`;let up=await db.storage.from('product-images').upload(path,file,{upsert:true,contentType:file.type});if(up.error)return toast('Foto gagal diunggah: '+up.error.message);let url=db.storage.from('product-images').getPublicUrl(path).data.publicUrl;let {error}=await db.from('store_settings').upsert({id:1,hero_image_url:url});if(error)return toast('Foto terunggah, tetapi alamat foto gagal disimpan: '+error.message);settings.hero_image_url=url;applyHeroBackground(url);await adminSettings();toast('Foto latar beranda berhasil diperbarui')};
-window.saveSettings=async()=>{let obj={id:1,store_name:$('storeName').value.trim()||'Ikan Ku',whatsapp_number:$('storeWa').value.trim()};let {error}=await db.from('store_settings').upsert(obj);if(error)return toast(error.message);settings={...settings,...obj};render();applyHeroBackground(settings.hero_image_url);toast('Pengaturan disimpan')};
-window.closeModal=id=>{$(id).classList.remove('show');if(id==='adminModal')document.body.classList.remove('admin-open')};
+window.closeModal=id=>{const modal=$(id);if(modal)modal.classList.remove('show');if(id==='adminModal')document.body.classList.remove('admin-open')};
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('show');if(o.id==='adminModal')document.body.classList.remove('admin-open')}}));
 
 const DEFAULT_STORE_ID='a1000000-0000-4000-8000-000000000001';
