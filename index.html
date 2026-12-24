@@ -58,8 +58,8 @@ body.admin-open{overflow:hidden}
 <section class="track-panel" aria-labelledby="trackTitle"><div class="eyebrow">Pantau pesanan Anda</div><h2 id="trackTitle" style="margin:4px 0 8px">Lacak Pesanan</h2><p class="muted" style="margin-top:0">Masukkan kode pelacakan setelah checkout dan nomor WhatsApp yang digunakan saat memesan.</p><div class="track-grid"><div class="field"><label for="trackCode">Kode pelacakan</label><input id="trackCode" placeholder="Contoh: IK..." autocomplete="off"></div><div class="field"><label for="trackPhone">Nomor WhatsApp</label><input id="trackPhone" placeholder="Nomor saat memesan" inputmode="tel"></div></div><button class="primary" onclick="trackOrder()">Cek status pesanan</button><div id="trackResult" aria-live="polite"></div></section></main>
 <footer><div class="wrap"><b>🐟 Ikan Ku</b><p>Belanja mudah, pesan langsung dari rumah.</p><small id="footStatus">Toko online</small></div></footer>
 <div class="overlay" id="cartModal"><div class="modal"><div class="mh"><h2>Keranjang belanja</h2><button class="x" onclick="closeModal('cartModal')">✕</button></div><div id="cartLines"></div><div class="total"><span>Total</span><span id="total">Rp0</span></div><div class="field"><label>Nama pemesan</label><input id="buyer" placeholder="Nama Anda"></div><div class="field"><label>Nomor WhatsApp Anda</label><input id="buyerPhone" placeholder="Contoh: 6281234567890"></div><div class="field"><label>Alamat pengiriman</label><textarea id="address" placeholder="Alamat lengkap"></textarea></div><div class="field"><label>Catatan (opsional)</label><input id="note" placeholder="Contoh: kirim sore hari"></div><button class="primary" style="width:100%" onclick="checkout()">Kirim pesanan ↗</button><p class="hint">Pesanan disimpan dan diteruskan ke WhatsApp admin.</p></div></div>
-<div class="overlay" id="adminModal"><div class="modal wide"><div class="mh"><h2>Panel Admin Ikan Ku</h2><button class="x" onclick="closeModal('adminModal')">✕</button></div><div id="loginBox"><p class="muted">Masuk menggunakan akun admin Supabase.</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div><button class="primary" onclick="login()">Masuk</button><p class="hint">Akun admin dibuat melalui Supabase Authentication. Tidak ada PIN bawaan.</p></div><div id="adminBox" class="hidden"><div class="mh"><span id="adminIdentity" class="muted"></span><button class="ghost" onclick="logout()">Keluar</button></div><div class="tabs"><button class="tab active" onclick="tab('overview',this)">Ringkasan</button><button class="tab" onclick="tab('productsTab',this)">Produk</button><button class="tab" onclick="tab('ordersTab',this)">Pesanan</button><button class="tab" onclick="tab('settingsTab',this)">Pengaturan</button><button class="tab hidden" id="superTabButton" onclick="tab('superTab',this)">Kelola Platform</button></div><div id="overview"></div><div id="productsTab" class="hidden"></div><div id="ordersTab" class="hidden"></div><div id="settingsTab" class="hidden"></div><div id="superTab" class="hidden"></div></div></div></div>
-<div class="overlay" id="editModal"><div class="modal" id="editContent"></div></div><div class="toast" id="toast"></div>
+<div class="overlay" id="adminModal"><div class="modal wide"><div class="mh"><h2>Panel Admin Ikan Ku</h2><button class="x" onclick="closeModal('adminModal')">✕</button></div><div id="loginBox"><p class="muted">Masuk menggunakan akun admin Supabase.</p><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div><button class="primary" onclick="login()">Masuk</button><p class="hint">Masuk menggunakan akun admin yang sudah disetujui.</p><p><button class="ghost" onclick="openApplication()">Daftar Admin Toko</button></p><div id="applicationSubmitBox" class="hidden"><p class="hint">Akun ini belum memiliki toko aktif. Lengkapi data dan kirim permohonan.</p><button class="primary" onclick="openApplication(true)">Lengkapi pengajuan toko</button></div></div><div id="adminBox" class="hidden"><div class="mh"><span id="adminIdentity" class="muted"></span><button class="ghost" onclick="logout()">Keluar</button></div><div class="tabs"><button class="tab active" onclick="tab('overview',this)">Ringkasan</button><button class="tab" onclick="tab('productsTab',this)">Produk</button><button class="tab" onclick="tab('ordersTab',this)">Pesanan</button><button class="tab" onclick="tab('settingsTab',this)">Pengaturan</button><button class="tab hidden" id="superTabButton" onclick="tab('superTab',this)">Kelola Platform</button></div><div id="overview"></div><div id="productsTab" class="hidden"></div><div id="ordersTab" class="hidden"></div><div id="settingsTab" class="hidden"></div><div id="superTab" class="hidden"></div></div></div></div>
+<div class="overlay" id="applicationModal"><div class="modal"><div class="mh"><h2>Daftar Admin Toko</h2><button class="x" onclick="closeModal('applicationModal')">✕</button></div><p class="muted">Buat akun dan ajukan toko. Permohonan akan ditinjau oleh Super Admin.</p><div class="field"><label>Nama lengkap</label><input id="appFullName" autocomplete="name"></div><div class="field"><label>Email aktif</label><input id="appEmail" type="email" autocomplete="email"></div><div class="field"><label>Nomor WhatsApp</label><input id="appPhone" inputmode="tel" autocomplete="tel"></div><div class="field"><label>Nama toko</label><input id="appStoreName"></div><div id="appPasswordFields"><div class="field"><label>Password (minimal 8 karakter)</label><input id="appPassword" type="password" autocomplete="new-password"></div><div class="field"><label>Ulangi password</label><input id="appPasswordConfirm" type="password" autocomplete="new-password"></div></div><button class="primary" style="width:100%" onclick="submitAdminApplication()">Buat akun & kirim pengajuan</button><p class="hint">Jika verifikasi email aktif, verifikasi email dahulu lalu masuk kembali untuk mengirim pengajuan.</p></div></div><div class="overlay" id="editModal"><div class="modal" id="editContent"></div></div><div class="toast" id="toast"></div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL = 'https://sxnloitpjcndmhanvtaw.supabase.co';
@@ -270,16 +270,17 @@ async function syncAuth(){
         const requested=new URLSearchParams(location.search).get('store');
         currentStoreId=stores.some(x=>x.id===requested)?requested:(stores.some(x=>x.id===currentStoreId)?currentStoreId:stores[0].id);
       }
-      currentStoreRole='super_admin';
+      currentStoreRole='super_admin';$('applicationSubmitBox').classList.add('hidden');
     }else{
       const {data:members,error}=await db.from('store_members').select('store_id,role,stores(id,name,status)').eq('user_id',user.id).eq('status','active');
       if(error||!members||!members.length){
         $('loginBox').classList.remove('hidden');$('adminBox').classList.add('hidden');
-        toast('Akun belum terdaftar sebagai admin toko aktif. Silakan keluar atau hubungi Super Admin.');return;
+        $('applicationSubmitBox').classList.remove('hidden');
+        toast('Akun belum memiliki toko aktif. Kirim pengajuan admin toko untuk ditinjau.');return;
       }
       const requested=new URLSearchParams(location.search).get('store');
       const membership=members.find(x=>x.store_id===requested)||members.find(x=>x.store_id===currentStoreId)||members[0];
-      currentStoreId=membership.store_id;currentStoreRole=membership.role;
+      currentStoreId=membership.store_id;currentStoreRole=membership.role;$('applicationSubmitBox').classList.add('hidden');
       if(membership.stores&&membership.stores.status!=='active'){toast('Toko sedang tidak aktif');return}
     }
   }
@@ -406,6 +407,37 @@ window.switchStore=async id=>{if(!isSuperAdmin)return;const {data,error}=await d
 window.toggleStore=async(id,status)=>{if(!isSuperAdmin)return;const {error}=await db.rpc('set_store_status',{p_store_id:id,p_status:status});if(error)return toast('Gagal mengubah status toko: '+error.message);await adminSuperAdmin();toast('Status toko diperbarui');};
 window.toggleMember=async(id,status)=>{if(!isSuperAdmin)return;const {error}=await db.rpc('set_store_admin_status',{p_user_id:id,p_status:status});if(error)return toast('Gagal mengubah akses admin: '+error.message);await adminSuperAdmin();toast('Akses admin diperbarui');};
 window.reviewApplication=async(id,approve)=>{if(!isSuperAdmin)return;const action=approve?'approve_admin_application':'reject_admin_application';if(!confirm(approve?'Setujui permohonan dan buat toko baru untuk pendaftar ini?':'Tolak permohonan admin ini?'))return;const {data,error}=await db.rpc(action,{p_application_id:id});if(error)return toast('Permohonan gagal diproses: '+error.message);await adminSuperAdmin();toast(data?.message||(approve?'Admin disetujui':'Permohonan ditolak'));};
+
+
+window.openApplication=(prefill=false)=>{
+ const meta=user?.user_metadata||{};
+ if(prefill||user){
+  $('appFullName').value=meta.full_name||$('appFullName').value||'';
+  $('appEmail').value=user?.email||$('email').value||'';
+  $('appPhone').value=meta.phone||$('appPhone').value||'';
+  $('appStoreName').value=meta.store_name||$('appStoreName').value||'';
+ }
+ $('appPasswordFields').classList.toggle('hidden',!!user);
+ $('applicationModal').classList.add('show');
+};
+window.submitAdminApplication=async()=>{
+ if(needConfig())return;
+ const full_name=$('appFullName').value.trim(),email=$('appEmail').value.trim().toLowerCase(),phone=$('appPhone').value.trim(),store_name=$('appStoreName').value.trim();
+ if(!full_name||!email||!phone||!store_name)return toast('Lengkapi nama, email, WhatsApp, dan nama toko.');
+ if(!user){
+  const password=$('appPassword').value,password2=$('appPasswordConfirm').value;
+  if(password.length<8)return toast('Password minimal 8 karakter.');
+  if(password!==password2)return toast('Konfirmasi password belum sama.');
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,phone,store_name}}});
+  if(error)return toast('Pendaftaran akun gagal: '+error.message);
+  if(!data.session){$('email').value=email;closeModal('applicationModal');toast('Akun berhasil dibuat. Verifikasi email, lalu masuk untuk mengirim pengajuan toko.');return}
+  user=data.user;
+ }
+ const {error}=await db.from('admin_applications').insert({full_name,email:user.email||email,phone,store_name,user_id:user.id,status:'pending'});
+ if(error){if(error.code==='23505')return toast('Pengajuan untuk akun ini sudah pernah dibuat.');return toast('Pengajuan gagal dikirim: '+error.message)}
+ closeModal('applicationModal');toast('Pengajuan admin toko berhasil dikirim dan menunggu persetujuan.');
+ await syncAuth();
+};
 
 if(db){db.auth.onAuthStateChange(()=>syncAuth())}
 load();
