@@ -387,7 +387,7 @@ async function adminSuperAdmin(){
  const [sr,ar,mr]=await Promise.all([
   db.from('stores').select('id,name,status,created_at').order('created_at',{ascending:false}),
   db.from('admin_applications').select('id,full_name,email,phone,store_name,status,user_id').order('created_at',{ascending:false}).limit(100),
-  db.from('store_members').select('store_id,user_id,role,status,stores(name)').order('created_at',{ascending:false})
+  db.from('store_members').select('store_id,user_id,role,status,stores(name)').eq('role','owner').order('created_at',{ascending:false})
  ]);
  if(sr.error||ar.error||mr.error){console.error(sr.error||ar.error||mr.error);$('superTab').innerHTML='<div class="empty">Data platform tidak dapat dimuat. Periksa izin Super Admin.</div>';return}
  const stores=sr.data||[],apps=ar.data||[],members=mr.data||[];
