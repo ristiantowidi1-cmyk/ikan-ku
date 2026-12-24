@@ -196,12 +196,13 @@ window.setStatus=async(id,status)=>{
 
 window.deleteOrder=async(id)=>{
   try{
-    const {data:order,error:checkError}=await db.from('orders').select('id,status,customer_name').eq('id',id).maybeSingle();
+    if(!currentStoreId)return toast('Toko belum dipilih.');
+    const {data:order,error:checkError}=await db.from('orders').select('id,status,customer_name').eq('id',id).eq('store_id',currentStoreId).maybeSingle();
     if(checkError)return toast('Gagal memeriksa pesanan: '+checkError.message);
-    if(!order)return toast('Pesanan tidak ditemukan.');
+    if(!order)return toast('Pesanan tidak ditemukan pada toko yang sedang dikelola.');
     if(!['selesai','dibatalkan'].includes(String(order.status).toLowerCase()))return toast('Hanya pesanan selesai atau dibatalkan yang boleh dihapus.');
     if(!confirm(`Hapus pesanan ${order.customer_name||''} dengan status ${order.status}?\n\nTindakan ini tidak dapat dibatalkan.`))return;
-    const {data,error}=await db.from('orders').delete().eq('id',id).in('status',['selesai','dibatalkan']).select('id');
+    const {data,error}=await db.from('orders').delete().eq('id',id).eq('store_id',currentStoreId).in('status',['selesai','dibatalkan']).select('id');
     if(error){console.error('Gagal menghapus pesanan:',error);return toast('Gagal menghapus: '+error.message)}
     if(!data||data.length===0)return toast('Pesanan tidak terhapus. Periksa izin DELETE admin di Supabase.');
     toast('Riwayat pesanan berhasil dihapus.');
